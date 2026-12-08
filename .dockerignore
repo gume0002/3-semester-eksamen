@@ -11,6 +11,7 @@ danhostel-info
 models
 opgavebeskrivelse
 specs
+!specs/001-danhostel-gruppeforespoergsler/contracts
 .specify
 .agents
 analysis

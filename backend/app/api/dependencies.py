@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import Depends, Request
+from fastapi import Depends, Request, Security
+from fastapi.security import APIKeyCookie, APIKeyHeader
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -21,6 +22,21 @@ SESSION_COOKIE = "danhostel_session"
 CSRF_HEADER = "X-CSRF-Token"
 
 DbSession = Annotated[Session, Depends(get_db)]
+
+# Sikkerhedsskemaer, så OpenAPI/Swagger dokumenterer cookie-session og CSRF-header.
+# auto_error=False: fejlene håndteres selv nedenfor med vores fælles fejlformat.
+session_cookie_scheme = APIKeyCookie(
+    name=SESSION_COOKIE,
+    auto_error=False,
+    scheme_name="CookieSession",
+    description="Sessions-ID sat af POST /api/auth/login (HttpOnly, SameSite=Strict, 8 timer).",
+)
+csrf_header_scheme = APIKeyHeader(
+    name=CSRF_HEADER,
+    auto_error=False,
+    scheme_name="CSRFToken",
+    description="csrf_token fra login/session. Kræves sammen med samme Origin ved tilstandsændrende kald.",
+)
 
 
 def require_allowed_origin(request: Request) -> None:
@@ -37,17 +53,21 @@ def require_json_from_allowed_origin(request: Request) -> None:
         raise ValidationFailed("Forventede application/json", code="content_type_invalid")
 
 
-def get_actor(request: Request, db: DbSession) -> Actor:
-    return auth_service.resolve_session(db, request.cookies.get(SESSION_COOKIE))
+def get_actor(db: DbSession, session_id: Annotated[str | None, Security(session_cookie_scheme)]) -> Actor:
+    return auth_service.resolve_session(db, session_id)
 
 
 CurrentActor = Annotated[Actor, Depends(get_actor)]
 
 
-def require_csrf(request: Request, actor: CurrentActor) -> Actor:
+def require_csrf(
+    request: Request,
+    actor: CurrentActor,
+    csrf_token: Annotated[str | None, Security(csrf_header_scheme)],
+) -> Actor:
     """Til tilstandsændrende kald med session: samme origin + sessionsbundet CSRF-token."""
     require_allowed_origin(request)
-    auth_service.verify_csrf(request.cookies.get(SESSION_COOKIE, ""), request.headers.get(CSRF_HEADER))
+    auth_service.verify_csrf(request.cookies.get(SESSION_COOKIE, ""), csrf_token)
     return actor
 
 

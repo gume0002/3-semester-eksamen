@@ -19,6 +19,8 @@ x-backend: &backend
 services:
   db:
     image: postgres:17.12-alpine
+    # terse: fejl logges uden DETAIL-linjen, som ellers kan indeholde hele den afviste række (persondata).
+    command: ["postgres", "-c", "log_error_verbosity=terse"]
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -40,6 +42,12 @@ services:
     volumes:
       - ./infra/greenmail/start.sh:/config/start.sh:ro
       - ./infra/greenmail/mailboxes.txt:/config/mailboxes.txt:ro
+    healthcheck:
+      # Imaget har hverken nc eller curl; bash' /dev/tcp tjekker, at SMTP og IMAP lytter.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3025 && exec 4<>/dev/tcp/127.0.0.1/3143"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
     ports:
       # Kun loopback: til testkundens mailprogram (fx Thunderbird) på værten.
       - "127.0.0.1:${MAIL_SMTP_HOST_PORT:-3025}:3025"
@@ -73,7 +81,14 @@ services:
       migrate:
         condition: service_completed_successfully
       mail:
-        condition: service_started
+        condition: service_healthy
+    healthcheck:
+      # Workeren skriver et livstegn efter hver runde; sund hvis det er under 30 sekunder gammelt.
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(time.time() - os.path.getmtime('/tmp/mailworker-heartbeat') > 30)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
 
   web:
     image: nginx:1.30.8-alpine
@@ -106,7 +121,7 @@ services:
       db:
         condition: service_healthy
       mail:
-        condition: service_started
+        condition: service_healthy
 
 volumes:
   db-data:

@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from functools import lru_cache
 
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import ConfigError, get_settings
@@ -36,3 +36,8 @@ def get_db() -> Iterator[Session]:
     finally:
         session.rollback()
         session.close()
+
+
+def ping(session: Session) -> None:
+    """Kaster en undtagelse, hvis databasen ikke svarer."""
+    session.execute(text("SELECT 1"))

@@ -55,9 +55,21 @@ def _field_names(exc: RequestValidationError) -> str:
 
 def install(app: FastAPI) -> None:
     @app.middleware("http")
-    async def add_request_id(request: Request, call_next):
+    async def request_id_and_unhandled_errors(request: Request, call_next):
         request.state.request_id = str(uuid.uuid4())
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception as exc:
+            # Fanges her, så fejlen ikke sendes videre til serveren, der ellers logger hele
+            # stack tracen – og fx databasefejl kan indeholde rækkedata (persondata).
+            log_event(
+                logger,
+                "unhandled_error",
+                request_id=request.state.request_id,
+                error_kind=type(exc).__name__,
+                level=logging.ERROR,
+            )
+            return error_response(request, 500, "internal_error", "Der opstod en uventet fejl")
         response.headers["X-Request-ID"] = request.state.request_id
         return response
 
@@ -74,14 +86,3 @@ def install(app: FastAPI) -> None:
     async def http_error(request: Request, exc: StarletteHTTPException):
         code = {404: "not_found", 405: "method_not_allowed"}.get(exc.status_code, "http_error")
         return error_response(request, exc.status_code, code, str(exc.detail)[:500])
-
-    @app.exception_handler(Exception)
-    async def unhandled(request: Request, exc: Exception):
-        log_event(
-            logger,
-            "unhandled_error",
-            request_id=request_id(request),
-            error_kind=type(exc).__name__,
-            level=logging.ERROR,
-        )
-        return error_response(request, 500, "internal_error", "Der opstod en uventet fejl")

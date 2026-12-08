@@ -23,6 +23,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 && r
  && python -m playwright install --with-deps chromium
 COPY pytest.ini ./
 COPY tests ./tests
+COPY specs/001-danhostel-gruppeforespoergsler/contracts ./specs/001-danhostel-gruppeforespoergsler/contracts
 COPY infra/greenmail/mailboxes.txt ./infra/greenmail/mailboxes.txt
 ENV PYTHONPATH=/app
 CMD ["pytest", "tests"]

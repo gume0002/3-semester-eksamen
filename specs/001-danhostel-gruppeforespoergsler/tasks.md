@@ -224,3 +224,15 @@ flowchart TD
 - **US4**: HQ ser sager/status/bookingudfald på tværs, men aldrig mail/tilbud/medlemskalender; adgang afvises både i UI og API for forkert rolle/sted.
 - **US5**: Seks-fixture giver demand 6 og conversion 50 % (2/4); åbne/ukendte sager holdes ude af nævneren; modtagermultiplicitet ændrer ikke antal; Tableau og API/CSV bruger samme tælledefinition; historiske udfald opfindes ikke.
 
+## Phase 9: Convergence
+
+Tilføjet af `/speckit.converge` 2026-12-08 efter gennemgang af kode mod constitution, spec, plan og tasks. Kun mangler, der **ikke** allerede er dækket af en åben opgave, er tilføjet. Den ikke-implementerede funktionalitet i US2–US5 og fase 8 er fortsat dækket af T025–T066 (og resten af T008). Fejl rettet under gennemgangen fremgår af docs/validation/converge-2026-12-08.md.
+
+- [ ] T067 HIGH: Gruppen gennemgår navnekolonnen (skole-/gruppenavne) i danhostelbookingdata/ og bekræfter, at datasættet ikke indeholder personhenførbare oplysninger, før det bruges i rapport/Tableau. Dokumentér vurderingen i analysis/historical-data.md per Constitution V, FR-024, SC-007 (partial)
+- [ ] T068 HIGH: Fastlæg og dokumentér mapping fra de historiske arktyper (Lejrskole, Grupper, Kursus, Træningsophold, Udenlandske, Lej et vandrerhjem) til de fire gruppetyper, betydningen af stedmarkeringer (1, 0, andre tal, tekst) og udeladelse af sumrækker per FR-022, FR-024 (missing)
+- [ ] T069 MEDIUM: Byg et reproducerbart, navnefrit udtræk i long-format (år, gruppetype, sted, antal forespørgsler) fra det historiske datasæt til Tableau i analysis/, og dokumentér, at datasættet kun har årsniveau og ingen bookingudfald, så historisk konvertering ikke kan beregnes per FR-022, FR-024, contracts/analytics.md (missing)
+- [ ] T070 MEDIUM: Kør CI-workflowet på GitHub (kræver push med `workflow`-tilladelse) og dokumentér resultatet i PR'en per Constitution: Test før merge, T007 (partial)
+- [ ] T071 LOW: Lever Swagger UI's scripts lokalt eller dokumentér internetkravet for /docs per research R3 (ingen obligatorisk CDN under demonstration) (partial)
+- [ ] T072 LOW: Giv Nginx' egne 429-/413-svar et rigtigt request-ID og tilføj healthcheck for web-tjenesten per contracts/openapi.json Error, plan: infrastruktur og drift (partial)
+- [ ] T073 LOW: Sikr ticketreferencer efter 999.999 tickets (lpad afkorter længere tal) per data-model: unik læsbar reference (partial)
+

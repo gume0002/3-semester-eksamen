@@ -114,21 +114,10 @@ def _existing_receipt(db: Session, submission: FormSubmission, expected_hash: st
     return Receipt(inquiry.id, inquiry.received_at, repo.count_tickets(db, inquiry.id), created=False)
 
 
-def submit_inquiry(db: Session, data: InquiryInput, idempotency_key: uuid.UUID) -> Receipt:
-    errors = check_business_rules(data)
-    if errors:
-        raise ValidationFailed("Forespørgslen er ugyldig: " + ", ".join(errors), code=errors[0])
-
-    p_hash = payload_hash(data)
-    existing = repo.get_submission_by_key(db, idempotency_key)
-    if existing is not None:
-        return _existing_receipt(db, existing, p_hash)
-
-    sites = site_repo.get_active_by_ids(db, data.member_site_ids)
-    if len(sites) != len(data.member_site_ids):
-        raise ValidationFailed("Et eller flere valgte medlemssteder er ugyldige", code="member_site_invalid")
-    sites_by_id = {s.id: s for s in sites}
-
+def _create_inquiry_with_tickets(
+    db: Session, data: InquiryInput, idempotency_key: uuid.UUID, p_hash: str, sites_by_id: dict
+) -> Inquiry:
+    """Opretter indsendelse, forespørgsel, tickets og formularmails i den aktuelle transaktion (uden commit)."""
     now = datetime.now(timezone.utc)
     snapshot = data.snapshot()
     submission = FormSubmission(
@@ -156,11 +145,29 @@ def submit_inquiry(db: Session, data: InquiryInput, idempotency_key: uuid.UUID) 
         db.add(ticket)
         db.flush()  # henter den databasegenererede reference
         mail_service.create_form_notification(db, submission, inquiry, ticket, sites_by_id[site_id])
+    return inquiry
+
+
+def submit_inquiry(db: Session, data: InquiryInput, idempotency_key: uuid.UUID) -> Receipt:
+    errors = check_business_rules(data)
+    if errors:
+        raise ValidationFailed("Forespørgslen er ugyldig: " + ", ".join(errors), code=errors[0])
+
+    p_hash = payload_hash(data)
+    existing = repo.get_submission_by_key(db, idempotency_key)
+    if existing is not None:
+        return _existing_receipt(db, existing, p_hash)
+
+    sites = site_repo.get_active_by_ids(db, data.member_site_ids)
+    if len(sites) != len(data.member_site_ids):
+        raise ValidationFailed("Et eller flere valgte medlemssteder er ugyldige", code="member_site_invalid")
 
     try:
+        inquiry = _create_inquiry_with_tickets(db, data, idempotency_key, p_hash, {s.id: s for s in sites})
         db.commit()
     except IntegrityError:
-        # To samtidige kald med samme nøgle: den anden taber på unik-constraint.
+        # To samtidige kald med samme nøgle: den sidste rammer unik-constraint'en (ved flush eller commit)
+        # og får i stedet kvitteringen for den indsendelse, der vandt.
         db.rollback()
         existing = repo.get_submission_by_key(db, idempotency_key)
         if existing is None:

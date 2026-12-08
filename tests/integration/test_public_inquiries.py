@@ -149,3 +149,35 @@ def test_valideringsfejl_returnerer_ikke_indtastede_vaerdier(client, site_ids):
     assert res.status_code == 422
     assert "hemmelig-adresse" not in res.text
     assert set(res.json()) == {"code", "message", "request_id"}
+
+
+def test_samtidige_kald_med_samme_noegle_giver_en_forespoergsel(db, site_ids):
+    """Regression: unik-constraint ved flush gav tidligere 500 ved samtidige gentagelser."""
+    import threading
+    from datetime import date
+
+    from app.data.database import get_session_factory
+    from app.services.inquiries import InquiryInput, submit_inquiry
+
+    data = InquiryInput(
+        group_type="sport", group_name="Samtidig", address="a", postal_code="1", city="c", country="DK",
+        phone="1", leader_name="l", leader_mobile="2", leader_email="kunde03@example.org", people=2, men=1,
+        women=1, group_leaders=0, arrival=date(2027, 1, 1), departure=date(2027, 1, 2), catering="x",
+        member_site_ids=(uuid.UUID(pick(site_ids, 1)[0]),),
+    )
+    key, results, barrier = uuid.uuid4(), [], threading.Barrier(4)
+
+    def run():
+        with get_session_factory()() as session:
+            barrier.wait()
+            results.append(submit_inquiry(session, data, key))
+
+    threads = [threading.Thread(target=run) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert len(results) == 4
+    assert len({r.inquiry_id for r in results}) == 1
+    assert sum(r.created for r in results) == 1
+    assert counts(db)[:3] == (1, 1, 1)
