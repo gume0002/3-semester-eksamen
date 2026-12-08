@@ -1,0 +1,41 @@
+# Kører unit-, integrations- og browsertests ved pull requests.
+# Bruger testprofilen med fiktive data og egne services (ingen rigtige credentials).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE: docker compose -p danhostel-test --env-file .env.test --profile test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Testmiljø (kun fiktive værdier)
+        run: cp .env.test.example .env.test
+
+      - name: Byg images
+        run: $COMPOSE build
+
+      - name: Start database, mail, API og web
+        run: $COMPOSE up -d --wait db mail api web
+
+      - name: Kør tests
+        # -p no:cacheprovider: ingen cachefiler; logs indeholder kun testnavne og resultater.
+        run: $COMPOSE run --rm test pytest tests -q -p no:cacheprovider
+
+      - name: Servicestatus ved fejl (uden mailindhold eller hemmeligheder)
+        if: failure()
+        run: $COMPOSE ps
+
+      - name: Ryd op
+        if: always()
+        run: $COMPOSE down -v

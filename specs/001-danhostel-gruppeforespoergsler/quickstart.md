@@ -1,6 +1,6 @@
 # Planlagt køre- og valideringsvejledning
 
-**Status 2026-12-08:** Dette er acceptvejledningen for den kommende implementering. Repoet har endnu ingen applikation, Compose-fil, testprofil eller CLI nedenfor. Kommandoerne beskriver det aftalte mål og er ikke afviklet nu. Implement-fasen skal levere dem og dokumentere deres faktiske resultater. Ingen Tasks/Implement er startet.
+**Status 2026-12-08:** Acceptvejledning for implementeringen. Fase 1–3 (Setup, Foundational, US1) er implementeret; den faktiske kørevejledning findes i [docs/quickstart.md](../../docs/quickstart.md) og testbeviset i [docs/validation/fase-1-3-us1.md](../../docs/validation/fase-1-3-us1.md). Trin for US2–US5 nedenfor er stadig mål, ikke afviklede resultater.
 
 ## Forudsætninger og opsætning
 

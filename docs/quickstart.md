@@ -1,0 +1,69 @@
+# Kør projektet lokalt
+
+**Status:** Fase 1–3 (Setup, Foundational og US1: kundeformular → tickets → formularmails) er implementeret.
+Ticketoversigt, maildialog, kalender, booking og hovedkontorets dashboard kommer i de næste faser.
+Alle data er fiktive.
+
+## Forudsætninger
+
+Docker Desktop (Compose v2), Git og en browser. Til maildemo eventuelt Thunderbird.
+
+## Start
+
+```bash
+cp .env.example .env            # kun fiktive værdier – skift SESSION_SECRET
+docker compose up -d --build    # db, mail, migrate (kører én gang), api, mailworker, web
+docker compose run --rm api python -m app.demo seed --profile walkthrough
+docker compose ps
+```
+
+Migrationen (`alembic upgrade head`) kører automatisk som tjenesten `migrate`, før API og mailworker starter.
+Seed er eksplicit, idempotent og overskriver ikke eksisterende sager.
+
+| Adresse | Indhold |
+|---|---|
+| http://localhost:8080/ | Login for medlemssteder og hovedkontor |
+| http://localhost:8080/form.html | Kundeformular (uden login) |
+| http://localhost:8080/docs | Swagger UI |
+| http://localhost:8080/openapi.json | OpenAPI fra den kørende backend |
+
+## Demo-login
+
+Adgangskode `1234` (sættes med `DEMO_ACCOUNT_PASSWORD`). Login-ID'erne er ikke rigtige mailkonti.
+
+- Medlemssteder: `esbjerg@danhostel.dk`, `københavn@danhostel.dk`, … (50 steder, se `backend/app/demo/sites.py`)
+- Hovedkontor: `hovedkontor@danhostel.dk`
+
+## Testpostkasser (GreenMail)
+
+Kun lokalt på `127.0.0.1`: SMTP port 3025, IMAP port 3143, ingen kryptering (kun lokal test).
+Brugernavn = hele mailadressen, adgangskode = `MAILBOX_PASSWORD` fra `.env` (standard `demo-mail`).
+
+- Testkunder: `kunde01@example.org`, `kunde02@example.org`, `kunde03@example.org`
+- Medlemssteder: fx `esbjerg@example.org`, `koebenhavn@example.org` (se `infra/greenmail/mailboxes.txt`)
+
+Når en forespørgsel sendes til fx Esbjerg, kan formularmailen ses i `esbjerg@example.org`.
+GreenMail gemmer ikke mails ved genstart; systemets egen mailhistorik ligger i PostgreSQL.
+
+## Tests
+
+```bash
+cp .env.test.example .env.test
+docker compose -p danhostel-test --env-file .env.test --profile test build
+docker compose -p danhostel-test --env-file .env.test --profile test up -d --wait db mail api web
+docker compose -p danhostel-test --env-file .env.test --profile test run --rm test pytest tests -q
+docker compose -p danhostel-test --env-file .env.test --profile test down -v   # ryd op
+```
+
+Testprofilen har eget projektnavn, egen database og egne porte. Mailworkeren startes ikke i testprofilen;
+testene kalder workerens afsendelsesfunktion direkte, så resultaterne er deterministiske.
+
+Unit-tests kan også køres uden Docker: `cd backend && uv venv --python 3.12 .venv && uv pip install -r requirements-test.lock && .venv/bin/pytest ../tests/unit`.
+
+## Nulstil demodata
+
+```bash
+docker compose run --rm api python -m app.demo reset --confirm-fictional-data   # kun når DEMO_MODE=true
+```
+
+Stop uden at slette data: `docker compose down`. Slet også databasen: `docker compose down -v`.

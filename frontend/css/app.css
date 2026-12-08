@@ -1,0 +1,51 @@
+:root {
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --text: #1d2730;
+  --muted: #5b6875;
+  --brand: #0b5c7a;
+  --border: #d5dde4;
+  --error: #b42318;
+  --demo: #8a4b00;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+
+.topbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding: 0.75rem 1rem; background: var(--brand); color: #fff;
+}
+.brand { font-weight: 600; }
+.demo-badge { font-size: 0.85rem; background: #fff3e0; color: var(--demo); padding: 0.2rem 0.6rem; border-radius: 999px; }
+
+main { max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+.card.narrow { max-width: 380px; margin: 3rem auto; }
+h1 { font-size: 1.4rem; margin-top: 0; }
+
+fieldset { border: 1px solid var(--border); border-radius: 6px; margin: 1rem 0; padding: 0.75rem 1rem; }
+legend { font-weight: 600; padding: 0 0.3rem; }
+label { display: block; margin: 0.5rem 0; font-size: 0.95rem; }
+input, select, textarea {
+  display: block; width: 100%; margin-top: 0.25rem; padding: 0.45rem 0.5rem;
+  font: inherit; border: 1px solid var(--border); border-radius: 4px; background: #fff;
+}
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0 1rem; }
+.hint { color: var(--muted); font-size: 0.9rem; margin: 0.25rem 0; }
+.error { color: var(--error); min-height: 1.2em; }
+
+button {
+  font: inherit; padding: 0.55rem 1.1rem; border: 0; border-radius: 4px;
+  background: var(--brand); color: #fff; cursor: pointer;
+}
+button.secondary { background: #e6edf2; color: var(--text); }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.site-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 1rem; max-height: 320px; overflow-y: auto; }
+.site { display: flex; align-items: center; gap: 0.4rem; margin: 0.2rem 0; }
+.site input { width: auto; display: inline; margin: 0; }
+.site[hidden] { display: none; }
