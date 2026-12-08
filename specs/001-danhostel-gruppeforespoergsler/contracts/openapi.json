@@ -1,0 +1,3053 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Danhostel ticket management – planlagt kontrakt",
+    "version": "0.1.0",
+    "description": "Designartefakt, ikke implementeret API. Backend følger denne kontrakt og genererer Swagger UI i Implement. Se spec.md, data-model.md, mail.md og analytics.md. Ingen kundekonti, generelle mailoprettelser eller HQ-kalender. Alle JSON-input har additionalProperties=false."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Foreslået lokal loopback-demo via Nginx"
+    }
+  ],
+  "security": [
+    {
+      "CookieSession": []
+    }
+  ],
+  "x-common-rules": [
+    "Stateændrende sessionskald kræver X-CSRF-Token og samme Origin. Login/formular kræver korrekt Origin og JSON.",
+    "Backend udleder medlems-ID fra session, aldrig klientinput. Forkert rolle=403; anden medlems ressource=404.",
+    "Datefiltre: inklusiv received_from og eksklusiv received_to i Europe/Copenhagen. Manglende filtre betyder hele datasættet; UI vælger eksplicit periode.",
+    "Cookie hedder danhostel_session, HttpOnly, SameSite=Strict, otte timers absolut levetid; Secure ved HTTPS.",
+    "Ved mislykket kald bevares indtastet tekst. Pollfejl viser sidste vellykkede hentning, ikke falsk friskhed."
+  ],
+  "paths": {
+    "/api/public/member-sites": {
+      "get": {
+        "operationId": "listMemberSites",
+        "tags": [
+          "public"
+        ],
+        "summary": "Aktive valgbare medlemssteder",
+        "security": [],
+        "x-roles": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemberSite"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/inquiries": {
+      "post": {
+        "operationId": "createInquiry",
+        "tags": [
+          "public"
+        ],
+        "summary": "Gem valideret formular, forespørgsel, tickets og kilde-mails",
+        "security": [],
+        "x-roles": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Ny nøgle pr. bevidst indsendelse; samme nøgle/payload returnerer samme kvittering."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InquiryCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Samme indsendelse gentaget",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InquiryReceipt"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InquiryReceipt"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "login",
+        "tags": [
+          "public"
+        ],
+        "summary": "Kontrollér demo-login og opret session",
+        "security": [],
+        "x-roles": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "description": "Kræver samme origin og application/json. Setter HttpOnly SameSite=Strict cookie; Secure ved HTTPS. Lokal HTTP kun i eksplicit loopback-demo."
+      }
+    },
+    "/api/auth/session": {
+      "get": {
+        "operationId": "getSession",
+        "tags": [
+          "member"
+        ],
+        "summary": "Aktør og sessionsbundet CSRF-token",
+        "security": [
+          {
+            "CookieSession": []
+          }
+        ],
+        "x-roles": [
+          "member",
+          "head_office"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "tags": [
+          "member"
+        ],
+        "summary": "Ugyldiggør session og slet cookie",
+        "security": [
+          {
+            "CookieSession": [],
+            "CSRFToken": []
+          }
+        ],
+        "x-roles": [
+          "member",
+          "head_office"
+        ],
+        "responses": {
+          "204": {
+            "description": "Udført, intet response body"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/member/tickets": {
+      "get": {
+        "operationId": "listOwnTickets",
+        "tags": [
+          "member"
+        ],
+        "summary": "Sideopdelt liste over egne tickets",
+        "security": [
+          {
+            "CookieSession": []
+          }
+        ],
+        "x-roles": [
+          "member"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": ""
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "description": ""
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "booked",
+                "closed_without_booking",
+                "cancelled"
+              ]
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/member/tickets/{ticket_id}": {
+      "parameters": [
+        {
+          "name": "ticket_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": ""
+        }
+      ],
+      "get": {
+        "operationId": "getOwnTicket",
+        "tags": [
+          "member"
+        ],
+        "summary": "Egen ticket med validerede formularoplysninger",
+        "security": [
+          {
+            "CookieSession": []
+          }
+        ],
+        "x-roles": [
+          "member"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/member/tickets/{ticket_id}/messages": {
+      "parameters": [
+        {
+          "name": "ticket_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": ""
+        }
+      ],
+      "get": {
+        "operationId": "listOwnMessages",
+        "tags": [
+          "member"
+        ],
+        "summary": "Sideopdelt egen mailhistorik; ingen rå MIME",
+        "security": [
+          {
+            "CookieSession": []
+          }
+        ],
+        "x-roles": [
+          "member"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": ""
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createDraft",
+        "tags": [
+          "member"
+        ],
+        "summary": "Gem tilbud, afslag eller dialog som kladde",
+        "security": [
+          {
+            "CookieSession": [],
+            "CSRFToken": []
+          }
+        ],
+        "x-roles": [
+          "member"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageDraft"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/member/tickets/{ticket_id}/messages/{message_id}": {
+      "parameters": [
+        {
+          "name": "ticket_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": ""
+        },
+        {
+          "name": "message_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": ""
+        }
+      ],
+      "patch": {
+        "operationId": "editDraft",
+        "tags": [
+          "member"
+        ],
+        "summary": "Ret medlemsoprettet kladde eller kendt fejlet tilbud/dialog",
+        "security": [
+          {
+            "CookieSession": [],
+            "CSRFToken": []
+          }
+        ],
+        "x-roles": [
+          "member"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "description": "Kun egne outgoing offer/rejection/dialogue i draft/failed. Systemgenererede form_notification/booking_confirmation er uforanderlige, også ved fejl. 409 ved ikke-redigerbar type/tilstand."
+      }
+    },
+    "/api/member/tickets/{ticket_id}/messages/{message_id}/send": {
+      "parameters": [
+        {
+          "name": "ticket_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": ""
+        },
+        {
+          "name": "message_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": ""
+        }
+      ],
+      "post": {
+        "operationId": "sendMessage",
+        "tags": [
+          "member"
+        ],
+        "summary": "Send kladde eller genforsøg kendt fejl",
+        "security": [
+          {
+            "CookieSession": [],
+            "CSRFToken": []
+          }
+        ],
+        "x-roles": [
+          "member"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "description": "200 beskriver registreret forsøg; læs status sent/failed/unknown. Sent = SMTP-accept. Sending/unknown kan ikke blindt genforsøges. Ingen ændring af bookingstatus. Systemmails bevarer indholdet. En kendt forældet bookingbekræftelse (stale_booking) kan ikke sendes og giver 409."
+      }
+    },
+    "/api/member/tickets/{ticket_id}/close": {
+      "parameters": [
+        {
+          "name": "ticket_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": ""
+        }
+      ],
+      "post": {
+        "operationId": "closeWithoutBooking",
+        "tags": [
+          "member"
+        ],
+        "summary": "Afslut åben ticket uden booking",
+        "security": [
+          {
+            "CookieSession": [],
+            "CSRFToken": []
+          }
+        ],
+        "x-roles": [
+          "member"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseTicket"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/member/tickets/{ticket_id}/booking": {
+      "parameters": [
+        {
+          "name": "ticket_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": ""
+        }
+      ],
+      "put": {
+        "operationId": "registerBooking",
+        "tags": [
+          "member"
+        ],
+        "summary": "Registrér allerede officielt bekræftet booking",
+        "security": [
+          {
+            "CookieSession": [],
+            "CSRFToken": []
+          }
+        ],
+        "x-roles": [
+          "member"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Samme aktive booking findes allerede; ingen ny bekræftelse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "description": "Lås parent; gem booking, søsterticketlukning og én pending bekræftelse atomisk. SMTP efter commit. expected_version afviser mistet opdatering; identisk gentagelse for samme aktive booking returnerer eksisterende booking før versionskonflikt."
+      }
+    },
+    "/api/member/bookings/{booking_id}": {
+      "parameters": [
+        {
+          "name": "booking_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": ""
+        }
+      ],
+      "patch": {
+        "operationId": "updateBookingDates",
+        "tags": [
+          "member"
+        ],
+        "summary": "Afspejl officiel ændring i egne bookingdatoer",
+        "security": [
+          {
+            "CookieSession": [],
+            "CSRFToken": []
+          }
+        ],
+        "x-roles": [
+          "member"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/member/bookings/{booking_id}/cancel": {
+      "parameters": [
+        {
+          "name": "booking_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": ""
+        }
+      ],
+      "post": {
+        "operationId": "cancelBooking",
+        "tags": [
+          "member"
+        ],
+        "summary": "Afspejl officiel aflysning; bevar historisk konvertering",
+        "security": [
+          {
+            "CookieSession": [],
+            "CSRFToken": []
+          }
+        ],
+        "x-roles": [
+          "member"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingCancel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/member/calendar": {
+      "get": {
+        "operationId": "getOwnCalendar",
+        "tags": [
+          "member"
+        ],
+        "summary": "Egne kalenderlag og ticketens vejledende kapacitet",
+        "security": [
+          {
+            "CookieSession": []
+          }
+        ],
+        "x-roles": [
+          "member"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": ""
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": ""
+          },
+          {
+            "name": "ticket_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Kun egen ticket. Dens primære og alternative datoer fremhæves."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Calendar"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "description": "Intet HQ-feed. Tilsluttet kilde genhentes ved åbning; kildefejl returneres som synlig source_error og unknown, uden at skjule egne bookinger/ønskede datoer. To er eksklusiv."
+      }
+    },
+    "/api/member/calendar/demo-connection": {
+      "post": {
+        "operationId": "connectDemoCalendar",
+        "tags": [
+          "member"
+        ],
+        "summary": "Aktivér intern fiktiv kalenderkilde og hent snapshot",
+        "security": [
+          {
+            "CookieSession": [],
+            "CSRFToken": []
+          }
+        ],
+        "x-roles": [
+          "member"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarConnection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "disconnectDemoCalendar",
+        "tags": [
+          "member"
+        ],
+        "summary": "Fjern demotilslutning; kalenderen forbliver tilgængelig",
+        "security": [
+          {
+            "CookieSession": [],
+            "CSRFToken": []
+          }
+        ],
+        "x-roles": [
+          "member"
+        ],
+        "responses": {
+          "204": {
+            "description": "Udført, intet response body"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/member/calendar/demo-connection/refresh": {
+      "post": {
+        "operationId": "refreshDemoCalendar",
+        "tags": [
+          "member"
+        ],
+        "summary": "Genhent fiktivt snapshot; fem minutters teknisk demogyldighed",
+        "security": [
+          {
+            "CookieSession": [],
+            "CSRFToken": []
+          }
+        ],
+        "x-roles": [
+          "member"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarConnection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/hq/inquiries": {
+      "get": {
+        "operationId": "listHQInquiries",
+        "tags": [
+          "head_office"
+        ],
+        "summary": "Forespørgsler og udfald på tværs, uden mail-/tilbudsindhold",
+        "security": [
+          {
+            "CookieSession": []
+          }
+        ],
+        "x-roles": [
+          "head_office"
+        ],
+        "parameters": [
+          {
+            "name": "received_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Inklusiv lokal dato, Europe/Copenhagen"
+          },
+          {
+            "name": "received_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Eksklusiv lokal dato, Europe/Copenhagen"
+          },
+          {
+            "name": "group_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "lejrskole",
+                "sport",
+                "gruppe",
+                "moede_og_kursus"
+              ]
+            },
+            "description": ""
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": ""
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HQInquiryList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/hq/inquiries/{inquiry_id}": {
+      "parameters": [
+        {
+          "name": "inquiry_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": ""
+        }
+      ],
+      "get": {
+        "operationId": "getHQInquiry",
+        "tags": [
+          "head_office"
+        ],
+        "summary": "Afgrænset inquiry-, ticketstatus- og bookingoverblik",
+        "security": [
+          {
+            "CookieSession": []
+          }
+        ],
+        "x-roles": [
+          "head_office"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HQInquiry"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/hq/dashboard": {
+      "get": {
+        "operationId": "getHQDashboard",
+        "tags": [
+          "head_office"
+        ],
+        "summary": "Fælles tællere pr. modtagelsesmåned/type og total",
+        "security": [
+          {
+            "CookieSession": []
+          }
+        ],
+        "x-roles": [
+          "head_office"
+        ],
+        "parameters": [
+          {
+            "name": "received_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Inklusiv lokal dato, Europe/Copenhagen"
+          },
+          {
+            "name": "received_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Eksklusiv lokal dato, Europe/Copenhagen"
+          },
+          {
+            "name": "group_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "lejrskole",
+                "sport",
+                "gruppe",
+                "moede_og_kursus"
+              ]
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/hq/analytics.csv": {
+      "get": {
+        "operationId": "exportHQAnalytics",
+        "tags": [
+          "head_office"
+        ],
+        "summary": "Dataminimeret Tableau-snapshot med samme beregning som dashboard",
+        "security": [
+          {
+            "CookieSession": []
+          }
+        ],
+        "x-roles": [
+          "head_office"
+        ],
+        "parameters": [
+          {
+            "name": "received_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Inklusiv lokal dato, Europe/Copenhagen"
+          },
+          {
+            "name": "received_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Eksklusiv lokal dato, Europe/Copenhagen"
+          },
+          {
+            "name": "group_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "lejrskole",
+                "sport",
+                "gruppe",
+                "moede_og_kursus"
+              ]
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "UTF-8 CSV jf. analytics.md; ingen kontakt- eller mailfelter",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "attachment; sikkert filnavn med genereringstid"
+              }
+            },
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/health/ready": {
+      "get": {
+        "operationId": "readiness",
+        "tags": [
+          "public"
+        ],
+        "summary": "Readiness uden credentials eller interne detaljer",
+        "security": [],
+        "x-roles": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ready"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "CookieSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "danhostel_session",
+        "description": "Uigennemskueligt sessions-ID. Login sætter cookie; Swagger UI bruger samme origin."
+      },
+      "CSRFToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token",
+        "description": "Sessionsbundet token fra login/session; påkrævet sammen med cookie ved beskyttede mutationer."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "request_id"
+        ]
+      },
+      "Login": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "login": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 1
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "login",
+          "password"
+        ]
+      },
+      "Actor": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "member",
+              "head_office"
+            ]
+          },
+          "member_site_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "member_site_id"
+        ]
+      },
+      "Session": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "csrf_token": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "actor",
+          "csrf_token",
+          "expires_at"
+        ]
+      },
+      "MemberSite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "InquiryCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "group_type": {
+            "type": "string",
+            "enum": [
+              "lejrskole",
+              "sport",
+              "gruppe",
+              "moede_og_kursus"
+            ]
+          },
+          "group_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1
+          },
+          "postal_code": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1
+          },
+          "leader_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "leader_mobile": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1
+          },
+          "leader_email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "people": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "men": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "women": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "group_leaders": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "arrival": {
+            "type": "string",
+            "format": "date"
+          },
+          "departure": {
+            "type": "string",
+            "format": "date"
+          },
+          "catering": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1
+          },
+          "alternative_arrival": {
+            "type": "string",
+            "format": "date"
+          },
+          "alternative_departure": {
+            "type": "string",
+            "format": "date"
+          },
+          "ean": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "comments": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "member_site_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "group_type",
+          "group_name",
+          "address",
+          "postal_code",
+          "city",
+          "country",
+          "phone",
+          "leader_name",
+          "leader_mobile",
+          "leader_email",
+          "people",
+          "men",
+          "women",
+          "group_leaders",
+          "arrival",
+          "departure",
+          "catering",
+          "member_site_ids"
+        ],
+        "description": "Antal inkluderer ledere; mænd+kvinder ≤ personer; ledere ≤ personer. Afrejse > ankomst. Alternative datoer angives som et par. Steder skal være aktive. Ukendte felter afvises."
+      },
+      "InquiryReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ticket_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "id",
+          "received_at",
+          "ticket_count"
+        ]
+      },
+      "MemberInquiry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "group_type": {
+            "type": "string",
+            "enum": [
+              "lejrskole",
+              "sport",
+              "gruppe",
+              "moede_og_kursus"
+            ]
+          },
+          "group_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1
+          },
+          "postal_code": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1
+          },
+          "leader_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "leader_mobile": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1
+          },
+          "leader_email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "people": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "men": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "women": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "group_leaders": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "arrival": {
+            "type": "string",
+            "format": "date"
+          },
+          "departure": {
+            "type": "string",
+            "format": "date"
+          },
+          "catering": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1
+          },
+          "alternative_arrival": {
+            "type": "string",
+            "format": "date"
+          },
+          "alternative_departure": {
+            "type": "string",
+            "format": "date"
+          },
+          "ean": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "comments": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "id",
+          "received_at",
+          "group_type",
+          "group_name",
+          "address",
+          "postal_code",
+          "city",
+          "country",
+          "phone",
+          "leader_name",
+          "leader_mobile",
+          "leader_email",
+          "people",
+          "men",
+          "women",
+          "group_leaders",
+          "arrival",
+          "departure",
+          "catering"
+        ]
+      },
+      "TicketSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "booked",
+              "closed_without_booking",
+              "cancelled"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "group_type": {
+            "type": "string",
+            "enum": [
+              "lejrskole",
+              "sport",
+              "gruppe",
+              "moede_og_kursus"
+            ]
+          },
+          "group_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "people": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "arrival": {
+            "type": "string",
+            "format": "date"
+          },
+          "departure": {
+            "type": "string",
+            "format": "date"
+          },
+          "source_mail_status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "sending",
+              "sent",
+              "failed",
+              "unknown",
+              "received"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "state",
+          "version",
+          "received_at",
+          "group_type",
+          "group_name",
+          "people",
+          "arrival",
+          "departure",
+          "source_mail_status"
+        ]
+      },
+      "TicketList": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketSummary"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "page_size",
+          "total"
+        ]
+      },
+      "TicketDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "booked",
+              "closed_without_booking",
+              "cancelled"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "inquiry": {
+            "$ref": "#/components/schemas/MemberInquiry"
+          },
+          "source_mail_status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "sending",
+              "sent",
+              "failed",
+              "unknown",
+              "received"
+            ]
+          },
+          "booking": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Booking"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "state",
+          "version",
+          "inquiry",
+          "source_mail_status",
+          "booking"
+        ]
+      },
+      "MessageDraft": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "offer",
+              "rejection",
+              "dialogue"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "text_body": {
+            "type": "string",
+            "maxLength": 32000,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "kind",
+          "subject",
+          "text_body"
+        ]
+      },
+      "MessageEdit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "subject": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "text_body": {
+            "type": "string",
+            "maxLength": 32000,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "subject",
+          "text_body"
+        ]
+      },
+      "Message": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "form_notification",
+              "offer",
+              "rejection",
+              "dialogue",
+              "booking_confirmation"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "incoming",
+              "outgoing"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 1048576
+          },
+          "text_body": {
+            "type": "string",
+            "maxLength": 1048576
+          },
+          "from_address": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "to_address": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "sending",
+              "sent",
+              "failed",
+              "unknown",
+              "received"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "accepted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "error_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "id",
+          "ticket_id",
+          "kind",
+          "direction",
+          "subject",
+          "text_body",
+          "from_address",
+          "to_address",
+          "status",
+          "created_at",
+          "accepted_at",
+          "error_code"
+        ],
+        "description": "Udgående requestgrænser er 200/32000 tegn. Indgående svar kan være længere; rå MIME skal være ≤1 MiB. Ingen lydløs afkortning."
+      },
+      "MessageList": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "page_size",
+          "total"
+        ]
+      },
+      "Version": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "expected_version"
+        ]
+      },
+      "CloseTicket": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "no_booking",
+              "declined",
+              "customer_withdrew"
+            ]
+          }
+        },
+        "required": [
+          "expected_version",
+          "reason"
+        ]
+      },
+      "BookingCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "arrival": {
+            "type": "string",
+            "format": "date"
+          },
+          "departure": {
+            "type": "string",
+            "format": "date"
+          },
+          "official_registration_confirmed": {
+            "type": "boolean",
+            "const": true
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "arrival",
+          "departure",
+          "official_registration_confirmed",
+          "expected_version"
+        ]
+      },
+      "BookingUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "arrival": {
+            "type": "string",
+            "format": "date"
+          },
+          "departure": {
+            "type": "string",
+            "format": "date"
+          },
+          "official_registration_confirmed": {
+            "type": "boolean",
+            "const": true
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "arrival",
+          "departure",
+          "official_registration_confirmed",
+          "expected_version"
+        ]
+      },
+      "BookingCancel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "official_registration_confirmed": {
+            "type": "boolean",
+            "const": true
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "official_registration_confirmed",
+          "expected_version"
+        ]
+      },
+      "Booking": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "inquiry_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_site_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "arrival": {
+            "type": "string",
+            "format": "date"
+          },
+          "departure": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled"
+            ]
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cancelled_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "ticket_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "confirmation_mail_status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "sending",
+              "sent",
+              "failed",
+              "unknown",
+              "received"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "ticket_id",
+          "inquiry_id",
+          "member_site_id",
+          "arrival",
+          "departure",
+          "status",
+          "confirmed_at",
+          "cancelled_at",
+          "ticket_version",
+          "confirmation_mail_status"
+        ]
+      },
+      "CalendarConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "connected": {
+            "type": "boolean"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "const": true
+          },
+          "snapshot_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "valid_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "source_error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "connected",
+          "is_demo",
+          "snapshot_at",
+          "valid_until",
+          "source_error"
+        ]
+      },
+      "CalendarEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "requested_period",
+              "alternative_period",
+              "own_booking",
+              "demo_calendar"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "arrival": {
+            "type": "string",
+            "format": "date"
+          },
+          "departure": {
+            "type": "string",
+            "format": "date"
+          },
+          "is_demo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "title",
+          "arrival",
+          "departure",
+          "is_demo"
+        ]
+      },
+      "Availability": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "alternative"
+            ]
+          },
+          "arrival": {
+            "type": "string",
+            "format": "date"
+          },
+          "departure": {
+            "type": "string",
+            "format": "date"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "sufficient",
+              "insufficient",
+              "unknown"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "enough_each_night",
+              "known_shortage",
+              "not_connected",
+              "missing_coverage",
+              "expired",
+              "source_error",
+              "no_capacity_data"
+            ]
+          },
+          "is_demo": {
+            "type": "boolean"
+          },
+          "snapshot_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "valid_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "period",
+          "arrival",
+          "departure",
+          "state",
+          "reason",
+          "is_demo",
+          "snapshot_at",
+          "valid_until"
+        ]
+      },
+      "Calendar": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/CalendarConnection"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalendarEvent"
+            }
+          },
+          "availability": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Availability"
+            }
+          }
+        },
+        "required": [
+          "connection",
+          "events",
+          "availability"
+        ]
+      },
+      "HQTicketStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "member_site_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "booked",
+              "closed_without_booking",
+              "cancelled"
+            ]
+          },
+          "close_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "no_booking",
+              "declined",
+              "customer_withdrew",
+              "booked_elsewhere",
+              null
+            ]
+          }
+        },
+        "required": [
+          "member_site_id",
+          "ticket_id",
+          "state",
+          "close_reason"
+        ]
+      },
+      "HQBooking": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "member_site_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "arrival": {
+            "type": "string",
+            "format": "date"
+          },
+          "departure": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled"
+            ]
+          }
+        },
+        "required": [
+          "member_site_id",
+          "arrival",
+          "departure",
+          "status"
+        ]
+      },
+      "HQInquiry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "group_type": {
+            "type": "string",
+            "enum": [
+              "lejrskole",
+              "sport",
+              "gruppe",
+              "moede_og_kursus"
+            ]
+          },
+          "people": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "arrival": {
+            "type": "string",
+            "format": "date"
+          },
+          "departure": {
+            "type": "string",
+            "format": "date"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "open",
+              "converted",
+              "closed_without_booking",
+              "unknown"
+            ]
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HQTicketStatus"
+            }
+          },
+          "booking": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HQBooking"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "received_at",
+          "group_type",
+          "people",
+          "arrival",
+          "departure",
+          "outcome",
+          "tickets",
+          "booking"
+        ]
+      },
+      "HQInquiryList": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HQInquiry"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "page_size",
+          "total"
+        ]
+      },
+      "AnalyticsCounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "demand": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "converted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "closed_without_booking": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "open": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unknown": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "denominator": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "conversion_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "active_bookings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cancelled_bookings": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "demand",
+          "converted",
+          "closed_without_booking",
+          "open",
+          "unknown",
+          "denominator",
+          "conversion_rate",
+          "active_bookings",
+          "cancelled_bookings"
+        ]
+      },
+      "AnalyticsBucket": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "received_month": {
+            "type": "string",
+            "format": "date"
+          },
+          "group_type": {
+            "type": "string",
+            "enum": [
+              "lejrskole",
+              "sport",
+              "gruppe",
+              "moede_og_kursus"
+            ]
+          },
+          "demand": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "converted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "closed_without_booking": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "open": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unknown": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "denominator": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "conversion_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "active_bookings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cancelled_bookings": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "received_month",
+          "group_type",
+          "demand",
+          "converted",
+          "closed_without_booking",
+          "open",
+          "unknown",
+          "denominator",
+          "conversion_rate",
+          "active_bookings",
+          "cancelled_bookings"
+        ]
+      },
+      "Dashboard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dataset_kind": {
+            "type": "string",
+            "const": "fictional_operational_demo"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/AnalyticsCounts"
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsBucket"
+            }
+          }
+        },
+        "required": [
+          "generated_at",
+          "dataset_kind",
+          "totals",
+          "buckets"
+        ]
+      },
+      "Ready": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ready": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ready"
+        ]
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Intet gyldigt login eller udløbet session",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Forkert rolle, origin eller CSRF",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Findes ikke eller tilhører et andet medlemssted",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Versions-/tilstandskonflikt, vinder findes eller genbrugt nøgle med ændret payload",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "Ugyldigt input, herunder felt-, periode- eller medlemsvalg",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "For mange forsøg; gentag senere",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Service ikke klar",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}
