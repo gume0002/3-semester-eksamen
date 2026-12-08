@@ -1,6 +1,6 @@
 # Valideringsbevis: Fase 1–3 (Setup, Foundational, US1)
 
-**Dato:** 2026-12-08 · **Branch:** `implement` · **Data:** kun fiktive
+**Dato:** 2026-12-08 · **Branch:** `us1-kundeformular-og-fordeling` · **Data:** kun fiktive
 
 ## Miljø
 
