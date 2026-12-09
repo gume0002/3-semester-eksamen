@@ -28,10 +28,62 @@ export const MAIL_STATUS = {
 
 const PAGE_SIZE = 25;
 
-export async function renderTicketList(main, { page = 1, state = "" } = {}) {
+// Kort dansk dato til oversigten, fx 8.1.27 (detaljesiden viser den fulde dato).
+const shortDate = (iso) => {
+  const [y, m, d] = iso.split("-");
+  return `${Number(d)}.${Number(m)}.${y.slice(2)}`;
+};
+
+// Farver til valgte tickets i kalenderen (designguidens accent- og sekundærfarver).
+// Alternativ periode vises i samme farve, men lysere, så overlap mellem tickets er let at se.
+const PICK_COLORS = ["#497d92", "#d98869", "#97957f", "#eaa6b0", "#b3c7e1"];
+const LIGHT_TEXT = new Set(["#497d92", "#97957f"]);
+
+let siteNames = null;
+async function siteName(siteId) {
+  siteNames ??= Object.fromEntries((await api("/api/public/member-sites")).map((s) => [s.id, s.name]));
+  return siteNames[siteId] ?? "Medlemssted";
+}
+
+async function countByState(state) {
+  return (await api(`/api/member/tickets?state=${state}&page_size=1`)).total;
+}
+
+function stat(label, value) {
+  return el("div", { class: "stat" }, el("strong", {}, value), el("span", {}, label));
+}
+
+// Velkomst med stedets navn, et generisk billede og et par nøgletal (»dashboard-præg«).
+async function memberHero(session) {
+  const [name, open, booked, closed] = await Promise.all([
+    siteName(session.actor.member_site_id),
+    countByState("open"),
+    countByState("booked"),
+    countByState("closed_without_booking"),
+  ]);
+  return el(
+    "section",
+    { class: "member-hero" },
+    el("img", { class: "hero-image", src: "assets/illustrations/landskab.svg", alt: "", width: "640", height: "360" }),
+    el("div", { class: "hero-text" },
+      el("p", { class: "hero-kicker" }, "Velkommen tilbage"),
+      el("h1", {}, name),
+      el("p", { class: "hint" }, "Jeres gruppeforespørgsler, dialog og bookinger samlet ét sted."),
+    ),
+    el("div", { class: "hero-stats" }, stat("Åbne", open), stat("Booket", booked), stat("Afsluttet uden booking", closed)),
+  );
+}
+
+export async function renderTicketList(main, { page = 1, state = "" } = {}, session = null) {
   const query = new URLSearchParams({ page, page_size: PAGE_SIZE });
   if (state) query.set("state", state);
-  const data = await api(`/api/member/tickets?${query}`);
+  const [data, hero] = await Promise.all([
+    api(`/api/member/tickets?${query}`),
+    session ? memberHero(session) : Promise.resolve(""),
+  ]);
+
+  const selected = new Map(); // ticket-id → { color, reference, arrival }
+  let calendar = null;
 
   const filter = el(
     "select",
@@ -40,30 +92,59 @@ export async function renderTicketList(main, { page = 1, state = "" } = {}) {
     ...Object.entries(TICKET_STATES).map(([v, label]) => el("option", { value: v }, label)),
   );
   filter.value = state;
-  filter.addEventListener("change", () => renderTicketList(main, { page: 1, state: filter.value }));
+  filter.addEventListener("change", () => window.dispatchEvent(new CustomEvent("tickets:filter", { detail: filter.value })));
 
-  const rows = data.items.map((t) =>
-    el(
+  function nextColor() {
+    const used = new Set([...selected.values()].map((v) => v.color));
+    return PICK_COLORS.find((c) => !used.has(c)) ?? PICK_COLORS[selected.size % PICK_COLORS.length];
+  }
+
+  function toggle(t, row, box, dot) {
+    if (selected.has(t.id)) {
+      selected.delete(t.id);
+      row.classList.remove("selected");
+      dot.style.removeProperty("background");
+    } else {
+      const color = nextColor();
+      selected.set(t.id, { color, reference: t.reference });
+      row.classList.add("selected");
+      dot.style.background = color;
+      calendar?.gotoDate(t.arrival);
+    }
+    box.checked = selected.has(t.id);
+    calendar?.refetchEvents();
+    hint.hidden = selected.size > 0;
+  }
+
+  const rows = data.items.map((t) => {
+    const box = el("input", { type: "checkbox", "aria-label": `Vis ${t.reference} i kalenderen` });
+    const dot = el("span", { class: "pick-dot", "aria-hidden": "true" });
+    const row = el(
       "tr",
-      {},
-      el("td", {}, el("a", { href: `#/tickets/${t.id}` }, t.reference)),
-      el("td", {}, GROUP_TYPES[t.group_type]),
-      el("td", {}, t.group_name),
+      { class: "pickable" },
+      el("td", { class: "pick" }, box, dot),
+      el("td", { class: "nowrap" }, el("a", { href: `#/tickets/${t.id}` }, t.reference)),
+      el("td", {}, el("span", { class: "group-name" }, t.group_name), el("span", { class: "group-type" }, GROUP_TYPES[t.group_type])),
       el("td", { class: "num" }, t.people),
-      el("td", {}, `${t.arrival} – ${t.departure}`),
+      el("td", { class: "nowrap" }, `${shortDate(t.arrival)} – ${shortDate(t.departure)}`),
       el("td", {}, el("span", { class: `badge state-${t.state}` }, TICKET_STATES[t.state])),
-      el("td", {}, new Date(t.received_at).toLocaleString("da-DK")),
-    ),
-  );
+    );
+    box.addEventListener("change", () => toggle(t, row, box, dot));
+    // Klik på rækken (men ikke på linket) vælger også ticketen.
+    row.addEventListener("click", (event) => {
+      if (event.target.closest("a, input")) return;
+      toggle(t, row, box, dot);
+    });
+    return row;
+  });
+
   const table = data.items.length
     ? el(
         "table",
         { class: "tickets" },
-        el(
-          "thead",
-          {},
-          el("tr", {}, ...["Ticket", "Type", "Gruppe", "Personer", "Ophold", "Status", "Modtaget"].map((h) => el("th", {}, h))),
-        ),
+        el("thead", {}, el("tr", {},
+          el("th", { class: "pick" }, el("span", { class: "visually-hidden" }, "Vis i kalender")),
+          ...["Ticket", "Gruppe", "Pers.", "Ophold", "Status"].map((h) => el("th", {}, h)))),
         el("tbody", {}, ...rows),
       )
     : el("p", { class: "hint" }, "Ingen tickets endnu.");
@@ -73,18 +154,71 @@ export async function renderTicketList(main, { page = 1, state = "" } = {}) {
   const next = el("button", { type: "button", class: "secondary" }, "Næste");
   prev.disabled = data.page <= 1;
   next.disabled = data.page >= pages;
-  prev.addEventListener("click", () => renderTicketList(main, { page: data.page - 1, state }));
-  next.addEventListener("click", () => renderTicketList(main, { page: data.page + 1, state }));
+  prev.addEventListener("click", () => window.dispatchEvent(new CustomEvent("tickets:page", { detail: { page: data.page - 1, state } })));
+  next.addEventListener("click", () => window.dispatchEvent(new CustomEvent("tickets:page", { detail: { page: data.page + 1, state } })));
+
+  const hint = el("p", { class: "hint" }, "Vælg en eller flere tickets for at se deres perioder i kalenderen.");
+  const calendarEl = el("div", { class: "calendar compact" });
+  const legend = el("p", { class: "legend" },
+    el("span", { class: "legend-item" }, el("span", { class: "swatch striped" }), "Valgt ticket (lys = alternativ periode)"),
+    el("span", { class: "legend-item" }, el("span", { class: "swatch", "data-source": "own_booking" }), "Egen booking"),
+    el("span", { class: "legend-item" }, el("span", { class: "swatch", "data-source": "demo_calendar" }), "Fiktiv demodata"),
+  );
 
   main.replaceChildren(
-    el(
-      "section",
-      { class: "card" },
-      el("div", { class: "toolbar" }, el("h1", {}, "Mine tickets"), el("label", { class: "inline" }, "Status ", filter)),
-      table,
-      el("div", { class: "pager" }, prev, el("span", {}, `Side ${data.page} af ${pages} · ${data.total} i alt`), next),
+    hero,
+    el("div", { class: "workspace" },
+      el("section", { class: "card" },
+        el("div", { class: "toolbar" }, el("h1", {}, "Mine tickets"), el("label", { class: "inline" }, "Status ", filter)),
+        table,
+        el("div", { class: "pager" }, prev, el("span", {}, `Side ${data.page} af ${pages} · ${data.total} i alt`), next),
+      ),
+      el("section", { class: "card calendar-panel", "aria-label": "Kalender" },
+        el("div", { class: "toolbar" }, el("h2", {}, "Kalender"), el("a", { href: "#/calendar" }, "Demokalender og kapacitet")),
+        hint, legend, calendarEl,
+      ),
     ),
   );
+
+  // Kalenderen viser egne bookinger (og evt. fiktive demodata) samt perioderne for de valgte tickets.
+  const { loadVendor, isoDate, COLORS } = await import("./calendar.js");
+  await loadVendor();
+  calendar = new window.FullCalendar.Calendar(calendarEl, {
+    initialView: "dayGridMonth",
+    locale: "da",
+    height: "auto",
+    headerToolbar: { start: "title", end: "today prev,next" },
+    events: async (info, success, failure) => {
+      const from = info.startStr ? info.startStr.slice(0, 10) : isoDate(info.start);
+      const to = info.endStr ? info.endStr.slice(0, 10) : isoDate(info.end);
+      try {
+        const cal = await api(`/api/member/calendar?${new URLSearchParams({ from, to })}`);
+        const events = [];
+        for (const e of cal.events) {
+          if (e.source === "requested_period" || e.source === "alternative_period") {
+            const ticketId = e.id.slice(4); // "req-<id>" / "alt-<id>"
+            const pick = selected.get(ticketId);
+            if (!pick) continue;
+            const alt = e.source === "alternative_period";
+            events.push({
+              id: e.id, title: e.title, start: e.arrival, end: e.departure, allDay: true,
+              color: alt ? `${pick.color}80` : pick.color,
+              contrastColor: !alt && LIGHT_TEXT.has(pick.color) ? "#ffffff" : "#323a38",
+            });
+          } else {
+            const c = COLORS[e.source];
+            events.push({ id: e.id, title: e.is_demo ? `DEMO: ${e.title}` : e.title, start: e.arrival, end: e.departure,
+                          allDay: true, color: c.bg, contrastColor: c.text });
+          }
+        }
+        success(events);
+      } catch (err) {
+        failure(err);
+      }
+    },
+  });
+  calendar.render();
+  return () => calendar.destroy();
 }
 
 function field(label, value) {

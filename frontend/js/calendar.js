@@ -13,17 +13,17 @@ const REASON = {
   source_error: "demokilden kunne ikke hentes",
   no_capacity_data: "kilden har ingen sengetal",
 };
-// Designguidens farver: havblå/himmelblå til kundens perioder, svalesort til egne bookinger,
-// daggry rosa til de fiktive demodata (accentfarve, så de skiller sig tydeligt ud).
-const COLORS = {
+// Designguidens farver: havblå/himmelblå til kundens perioder, svalesort til egne bookinger og
+// varm ler til de fiktive demodata (altid mærket »DEMO«).
+export const COLORS = {
   requested_period: { bg: "#497d92", text: "#ffffff" },
   alternative_period: { bg: "#b3c7e1", text: "#323a38" },
   own_booking: { bg: "#323a38", text: "#ffffff" },
-  demo_calendar: { bg: "#eaa6b0", text: "#323a38" },
+  demo_calendar: { bg: "#d1b49e", text: "#323a38" },
 };
 
 let loading = null;
-function loadVendor() {
+export function loadVendor() {
   if (window.FullCalendar) return Promise.resolve();
   if (loading) return loading;
   const css = ["skeleton.css", "theme-classic.css", "palette-classic.css"];
@@ -41,7 +41,7 @@ function loadVendor() {
   return loading;
 }
 
-const isoDate = (d) =>
+export const isoDate = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 function connectionText(c) {

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="t">
+  <title id="t">Generisk illustration: kyst med klitter (pladsholder for stedets eget billede)</title>
+  <!-- Egen, enkel illustration i Danhostels farver (designguiden: lys, rolig, nordisk). Ingen fotorettigheder. -->
+  <defs>
+    <linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b3c7e1"/>
+      <stop offset="1" stop-color="#efe4da"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#himmel)"/>
+  <circle cx="470" cy="120" r="46" fill="#f7f1ec" opacity="0.9"/>
+  <path d="M0 205 C 120 195, 260 210, 380 202 S 560 196, 640 204 L640 360 L0 360 Z" fill="#497d92" opacity="0.55"/>
+  <path d="M0 228 C 140 220, 300 232, 420 225 S 580 220, 640 226 L640 360 L0 360 Z" fill="#f7f1ec" opacity="0.85"/>
+  <path d="M0 262 C 90 236, 190 236, 290 258 S 470 290, 640 250 L640 360 L0 360 Z" fill="#d1b49e"/>
+  <path d="M0 300 C 120 276, 250 280, 360 300 S 540 326, 640 296 L640 360 L0 360 Z" fill="#c3a68f"/>
+  <g stroke="#97957f" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.9">
+    <path d="M70 268 q-6 -26 -2 -40"/><path d="M80 268 q2 -24 10 -36"/><path d="M90 270 q8 -20 20 -28"/>
+    <path d="M520 262 q-4 -24 2 -36"/><path d="M530 262 q6 -22 16 -30"/><path d="M540 264 q10 -16 22 -20"/>
+    <path d="M250 286 q-4 -20 0 -32"/><path d="M258 288 q4 -18 12 -26"/>
+  </g>
+</svg>

@@ -217,7 +217,7 @@ dl.fields dd { margin: 0; overflow-wrap: anywhere; }
 .swatch[data-source="requested_period"] { background: var(--hav-blaa); }
 .swatch[data-source="alternative_period"] { background: var(--himmel-blaa); }
 .swatch[data-source="own_booking"] { background: var(--svale-sort); }
-.swatch[data-source="demo_calendar"] { background: var(--daggry-rosa); }
+.swatch[data-source="demo_calendar"] { background: var(--varm-ler); }
 .calendar { margin-top: 1rem; }
 /* FullCalendar »classic« tema i Danhostels farver */
 .calendar {
@@ -257,4 +257,46 @@ ul.plain li + li { margin-top: 0.25rem; }
   dl.fields dd { margin-bottom: 0.5rem; }
   table.tickets { display: block; overflow-x: auto; white-space: nowrap; }
   .message time { margin-left: 0; width: 100%; }
+}
+
+/* --- Medlemmets forside: velkomst + tickets og kalender side om side -------------------- */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+main:has(.workspace) { max-width: 1480px; }
+.member-hero {
+  display: grid; grid-template-columns: 220px 1fr auto; align-items: center; gap: 1.5rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-bottom: 1.25rem;
+}
+.hero-image { width: 100%; height: 124px; object-fit: cover; border-radius: 12px 48px 12px 48px; display: block; }
+.hero-text h1 { margin: 0 0 0.2rem; }
+.hero-text p { margin: 0; }
+.hero-kicker { font-size: 0.85rem; color: var(--muted); letter-spacing: 0.04em; }
+.hero-stats { display: flex; gap: 0.75rem; flex-wrap: wrap; padding-right: 0.5rem; }
+.stat { min-width: 110px; background: var(--varm-ler-svag); border: 1px solid var(--line); border-radius: 12px; padding: 0.6rem 0.9rem; display: grid; }
+.stat strong { font-family: var(--font-heading); font-weight: 400; font-size: 1.6rem; line-height: 1.1; }
+.stat span { font-size: 0.8rem; color: var(--muted); }
+.workspace { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.workspace table.tickets { font-size: 0.9rem; }
+.workspace .tickets td, .workspace .tickets th { padding: 0.55rem 0.45rem; }
+.workspace > section.card + section.card { margin-top: 0; }
+.calendar-panel { position: sticky; top: 1rem; }
+.calendar-panel h2 { margin: 0; }
+.calendar.compact { margin-top: 0.5rem; font-size: 0.85rem; }
+.tickets th.pick, .tickets td.pick { width: 2.6rem; padding-right: 0; white-space: nowrap; }
+.tickets td.pick input { display: inline-block; vertical-align: middle; }
+.pick-dot { width: 0.6rem; height: 0.6rem; margin-left: 0.3rem; border-radius: 999px; display: inline-block; vertical-align: middle; background: transparent; }
+.tickets td.nowrap { white-space: nowrap; }
+.group-name { display: block; }
+.group-type { display: block; font-size: 0.8rem; color: var(--muted); }
+tr.pickable { cursor: pointer; }
+tr.pickable.selected { background: rgb(73 125 146 / 0.07); }
+tr.pickable.selected:hover { background: rgb(73 125 146 / 0.12); }
+.badge { box-shadow: inset 0 0 0 1px rgb(50 58 56 / 0.1); }
+.swatch.striped { background: linear-gradient(90deg, var(--hav-blaa) 50%, rgb(73 125 146 / 0.5) 50%); }
+@media (max-width: 1100px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .calendar-panel { position: static; }
+}
+@media (max-width: 760px) {
+  .member-hero { grid-template-columns: 1fr; }
+  .hero-image { height: 140px; }
 }

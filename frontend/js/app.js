@@ -92,7 +92,7 @@ async function route() {
     }
     if (parts[0] === "tickets" && parts[1]) stopView = await renderTicketDetail(main, parts[1]);
     else if (parts[0] === "calendar") stopView = await renderCalendar(main, new URLSearchParams(query).get("ticket"));
-    else await renderTicketList(main);
+    else stopView = await renderTicketList(main, {}, session);
   } catch (err) {
     if (err.status === 401) {
       currentSessionInfo = null;
@@ -111,6 +111,15 @@ function showHome(session) {
 }
 
 window.addEventListener("hashchange", route);
+
+// Filter og sidebladring i ticketoversigten genindlæser listen (og stopper den gamle kalender).
+async function showTicketList(options) {
+  if (!currentSessionInfo) return;
+  stopView?.();
+  stopView = await renderTicketList(main, options, currentSessionInfo);
+}
+window.addEventListener("tickets:filter", (event) => showTicketList({ page: 1, state: event.detail }));
+window.addEventListener("tickets:page", (event) => showTicketList(event.detail));
 
 const session = await currentSession();
 session ? showHome(session) : showLogin();
