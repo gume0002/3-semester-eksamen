@@ -90,7 +90,7 @@ async function route() {
       else await renderHqInquiries(main);
       return;
     }
-    if (parts[0] === "tickets" && parts[1]) stopView = await renderTicketDetail(main, parts[1]);
+    if (parts[0] === "tickets" && parts[1]) stopView = await renderTicketDetail(main, parts[1], session);
     else if (parts[0] === "calendar") stopView = await renderCalendar(main, new URLSearchParams(query).get("ticket"));
     else stopView = await renderTicketList(main, {}, session);
   } catch (err) {

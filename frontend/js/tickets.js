@@ -1,6 +1,7 @@
 // Medlemmets ticketliste og ticketdetalje. Backend afgør, hvilke tickets medlemmet må se.
 import { api, el } from "./api.js";
 import { renderMessages } from "./messages.js";
+import { sendStandardOffer } from "./standard-offer.js";
 
 export const GROUP_TYPES = {
   lejrskole: "Lejrskole",
@@ -169,7 +170,7 @@ export async function renderTicketList(main, { page = 1, state = "" } = {}, sess
     hero,
     el("div", { class: "workspace" },
       el("section", { class: "card" },
-        el("div", { class: "toolbar" }, el("h2", {}, "Mine tickets"), el("label", { class: "inline" }, "Status ", filter)),
+        el("div", { class: "toolbar" }, el("h2", {}, "Gruppeforespørgsler"), el("label", { class: "inline" }, "Status ", filter)),
         table,
         el("div", { class: "pager" }, prev, el("span", {}, `Side ${data.page} af ${pages} · ${data.total} i alt`), next),
       ),
@@ -225,8 +226,9 @@ function field(label, value) {
   return [el("dt", {}, label), el("dd", {}, value ?? "–")];
 }
 
-export async function renderTicketDetail(main, ticketId) {
+export async function renderTicketDetail(main, ticketId, session = null) {
   const t = await api(`/api/member/tickets/${ticketId}`);
+  const name = session ? await siteName(session.actor.member_site_id) : "Danhostel";
   const q = t.inquiry;
   const alt = q.alternative_arrival ? `${q.alternative_arrival} – ${q.alternative_departure}` : "Ikke angivet";
 
@@ -250,8 +252,37 @@ export async function renderTicketDetail(main, ticketId) {
 
   const history = el("section", { class: "card", "aria-label": "Mailhistorik" });
   const outcome = renderOutcome(t);
+
+  // Hurtige handlinger: skriv selv til kunden, eller send standardtilbuddet med ét klik.
+  const actionStatus = el("p", { class: "action-status", role: "status" });
+  const writeButton = el("button", { type: "button", class: "secondary" }, "Skriv til kunden");
+  writeButton.addEventListener("click", () => {
+    const compose = history.querySelector("form.compose");
+    compose?.scrollIntoView({ behavior: "smooth", block: "start" });
+    compose?.querySelector("[name=subject]")?.focus({ preventScroll: true });
+  });
+  const offerButton = el("button", { type: "button" }, "Send standardtilbud");
+  offerButton.addEventListener("click", async () => {
+    offerButton.disabled = true;
+    actionStatus.className = "action-status";
+    actionStatus.textContent = "Sender standardtilbud …";
+    try {
+      const sent = await sendStandardOffer(t, name);
+      if (sent.status === "sent") {
+        actionStatus.textContent = `Standardtilbuddet er sendt til ${t.inquiry.leader_email}.`;
+      } else {
+        actionStatus.classList.add("error");
+        actionStatus.textContent = `Standardtilbuddet er gemt, men afsendelsen gik ikke igennem: ${MAIL_STATUS[sent.status]}. Se mailhistorikken.`;
+      }
+    } catch (err) {
+      actionStatus.className = "action-status error";
+      actionStatus.textContent = `Standardtilbuddet kunne ikke sendes: ${err.message}`;
+    } finally {
+      offerButton.disabled = false;
+    }
+  });
   main.replaceChildren(
-    el("p", {}, el("a", { href: "#/tickets" }, "← Alle tickets")),
+    el("p", {}, el("a", { href: "#/tickets" }, "← Alle gruppeforespørgsler")),
     el(
       "section",
       { class: "card" },
@@ -261,6 +292,8 @@ export async function renderTicketDetail(main, ticketId) {
         el("h1", {}, `Ticket ${t.reference}`),
         el("span", { class: `badge state-${t.state}` }, TICKET_STATES[t.state]),
       ),
+      el("div", { class: "ticket-actions" }, offerButton, writeButton),
+      actionStatus,
       el("p", { class: "hint" }, `Formularmail til jeres indbakke: ${MAIL_STATUS[t.source_mail_status]}`),
       el("p", {}, el("a", { href: `#/calendar?ticket=${t.id}` }, "Vis i kalender og vurdér kapacitet")),
       details,

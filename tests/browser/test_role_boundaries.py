@@ -56,5 +56,5 @@ def test_hq_ser_overblik_men_ikke_dialog_eller_kalender(page, client, site_ids):
 def test_medlem_kan_ikke_aabne_hq_overblikket(page):
     login(page, "esbjerg@danhostel.dk")
     page.goto("/#/hq")
-    page.get_by_role("heading", name="Mine tickets").wait_for()
+    page.get_by_role("heading", name="Danhostel Esbjerg").wait_for()  # medlemmets egen forside
     assert page.evaluate("fetch('/api/hq/inquiries').then(r => r.status)") == 403

@@ -1,5 +1,8 @@
 # Nginx: fælles indgang. Leverer frontend og videresender API/Swagger til backend.
-limit_req_zone $binary_remote_addr zone=login:10m rate=10r/m;
+# Skabelon: nginx-imaget indsætter miljøvariabler (kun dem, der findes) ved opstart.
+# LOGIN_RATE_PER_MINUTE: 10 i demoen (beskytter mod gætning af adgangskoder); testprofilen sætter den højere,
+# fordi de automatiske browsertests logger ind mange gange i træk.
+limit_req_zone $binary_remote_addr zone=login:10m rate=${LOGIN_RATE_PER_MINUTE}r/m;
 limit_req_zone $binary_remote_addr zone=form:10m rate=30r/m;
 
 # API'ets adresse slås op via Dockers DNS ved kørsel (ikke kun ved opstart). Ellers peger Nginx
