@@ -17,6 +17,7 @@ const ERROR_TEXT = {
   message_unknown: "Afsendelsen er uafklaret og kan ikke sendes igen automatisk. Undersøg testpostkassen.",
   message_sent: "Beskeden er allerede sendt.",
   message_not_editable: "Beskeden kan ikke længere redigeres.",
+  stale_booking: "Bekræftelsen vedrører en ændret eller aflyst booking og kan ikke sendes.",
 };
 
 export function renderMessages(container, ticket) {
@@ -109,7 +110,8 @@ export function renderMessages(container, ticket) {
     const actions = [];
     const editable = outgoing && MEMBER_KINDS.includes(m.kind) && ["draft", "failed"].includes(m.status);
     if (editable) actions.push(el("button", { type: "button", class: "secondary", onclick: () => startEdit(m) }, "Ret"));
-    if (outgoing && (m.status === "draft" || m.status === "failed")) {
+    const stale = m.error_code === "stale_booking";
+    if (outgoing && !stale && (m.status === "draft" || m.status === "failed")) {
       const label = m.status === "failed" ? "Prøv at sende igen" : "Send";
       actions.push(el("button", { type: "button", onclick: () => send(m.id) }, label));
     }
@@ -126,6 +128,9 @@ export function renderMessages(container, ticket) {
       el("p", { class: "subject" }, m.subject),
       el("pre", { class: "body" }, m.text_body),
       m.error_code ? el("p", { class: "error" }, `Fejlkode: ${m.error_code}`) : "",
+      stale
+        ? el("p", { class: "hint" }, "Bookingen er ændret eller aflyst, før bekræftelsen blev sendt. Skriv i stedet en ny besked med de korrekte oplysninger.")
+        : "",
       m.status === "unknown"
         ? el("p", { class: "hint" }, "Det kan ikke afgøres, om mailen nåede frem. Den sendes ikke igen automatisk.")
         : "",

@@ -115,6 +115,7 @@ export async function renderTicketDetail(main, ticketId) {
   );
 
   const history = el("section", { class: "card", "aria-label": "Mailhistorik" });
+  const outcome = renderOutcome(t);
   main.replaceChildren(
     el("p", {}, el("a", { href: "#/tickets" }, "← Alle tickets")),
     el(
@@ -130,8 +131,124 @@ export async function renderTicketDetail(main, ticketId) {
       el("p", {}, el("a", { href: `#/calendar?ticket=${t.id}` }, "Vis i kalender og vurdér kapacitet")),
       details,
     ),
+    outcome,
     history,
   );
   // Returnerer en stop-funktion til den automatiske opdatering af historikken.
   return renderMessages(history, t);
+}
+
+// --- Udfald (US3): booking, datoændring, aflysning og afslutning uden booking -------------------
+
+const CLOSE_REASONS = {
+  no_booking: "Ingen booking",
+  declined: "Vi har givet afslag",
+  customer_withdrew: "Kunden har trukket forespørgslen tilbage",
+};
+const OUTCOME_ERRORS = {
+  version_conflict: "Ticketen er ændret i mellemtiden. Siden er genindlæst – prøv igen.",
+  booking_exists: "Forespørgslen er allerede booket hos et andet sted eller på en anden ticket.",
+  ticket_not_open: "Ticketen er ikke længere åben.",
+  booking_cancelled: "Bookingen er aflyst og kan ikke ændres.",
+  stay_requires_night: "Afrejse skal være efter ankomst.",
+};
+
+function reloadView() {
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
+
+function officialCheckbox() {
+  return el(
+    "label",
+    { class: "check" },
+    el("input", { type: "checkbox", name: "official", required: "" }),
+    "Ændringen er allerede registreret i vores officielle bookingsystem",
+  );
+}
+
+function actionForm(title, fields, buttonLabel, submit, buttonClass = "") {
+  const error = el("p", { class: "error", role: "alert" });
+  const form = el("form", { class: "outcome-form" }, el("h3", {}, title), ...fields, error,
+    el("button", { type: "submit", class: buttonClass }, buttonLabel));
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    error.textContent = "";
+    const data = new FormData(form);
+    try {
+      await submit(data);
+      reloadView();
+    } catch (err) {
+      error.textContent = OUTCOME_ERRORS[err.code] || err.message;
+      if (err.code === "version_conflict") setTimeout(reloadView, 1500);
+    }
+  });
+  return form;
+}
+
+const dateInput = (name, value) => el("input", { type: "date", name, value, required: "" });
+
+function renderOutcome(t) {
+  const q = t.inquiry;
+  const section = el("section", { class: "card", "aria-label": "Udfald" }, el("h2", {}, "Udfald"));
+  const b = t.booking;
+
+  if (b) {
+    section.append(
+      el("dl", { class: "fields" },
+        ...field("Booking", b.status === "confirmed" ? "Bekræftet" : "Aflyst"),
+        ...field("Ophold", `${b.arrival} – ${b.departure}`),
+        ...field("Bekræftelse til kunden", MAIL_STATUS[b.confirmation_mail_status]),
+        ...(b.cancelled_at ? field("Aflyst", new Date(b.cancelled_at).toLocaleString("da-DK")) : []),
+      ),
+    );
+    if (b.status === "confirmed") {
+      section.append(
+        el("div", { class: "outcome-grid" },
+          actionForm("Ret datoer", [
+            el("label", {}, "Ankomst", dateInput("arrival", b.arrival)),
+            el("label", {}, "Afrejse", dateInput("departure", b.departure)),
+            officialCheckbox(),
+          ], "Gem nye datoer", (d) => api(`/api/member/bookings/${b.id}`, {
+            method: "PATCH",
+            body: { arrival: d.get("arrival"), departure: d.get("departure"), official_registration_confirmed: true, expected_version: t.version },
+          }), "secondary"),
+          actionForm("Aflys booking", [
+            el("p", { class: "hint" }, "Søstertickets genåbnes ikke, og forespørgslen tæller fortsat som booket."),
+            officialCheckbox(),
+          ], "Registrér aflysning", (d) => api(`/api/member/bookings/${b.id}/cancel`, {
+            method: "POST", body: { official_registration_confirmed: true, expected_version: t.version },
+          }), "danger"),
+        ),
+      );
+    }
+    return section;
+  }
+
+  if (t.state !== "open") {
+    section.append(el("p", {}, TICKET_STATES[t.state] + "."));
+    return section;
+  }
+
+  section.append(
+    el("p", { class: "hint" },
+      "Et tilbud eller kundens accept registrerer ikke en booking. Registrér først bookingen i jeres officielle bookingsystem. " +
+      "Når I registrerer den her, får kunden en bekræftelse, og de andre steders tickets på forespørgslen lukkes."),
+    el("div", { class: "outcome-grid" },
+      actionForm("Registrér booking", [
+        el("label", {}, "Ankomst", dateInput("arrival", q.arrival)),
+        el("label", {}, "Afrejse", dateInput("departure", q.departure)),
+        officialCheckbox(),
+      ], "Registrér booking", (d) => api(`/api/member/tickets/${t.id}/booking`, {
+        method: "PUT",
+        body: { arrival: d.get("arrival"), departure: d.get("departure"), official_registration_confirmed: true, expected_version: t.version },
+      })),
+      actionForm("Afslut uden booking", [
+        el("label", {}, "Årsag", el("select", { name: "reason" },
+          ...Object.entries(CLOSE_REASONS).map(([v, label]) => el("option", { value: v }, label)))),
+      ], "Afslut uden booking", (d) => api(`/api/member/tickets/${t.id}/close`, {
+        method: "POST", body: { reason: d.get("reason"), expected_version: t.version },
+      }), "secondary"),
+    ),
+  );
+  return section;
 }
