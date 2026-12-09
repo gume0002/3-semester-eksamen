@@ -33,6 +33,8 @@ SCHEMAS = {
         "CloseTicket", "BookingCreate", "BookingUpdate", "BookingCancel",
         # US4
         "HQInquiryList", "HQInquiry", "HQTicketStatus", "HQBooking",
+        # US5
+        "Dashboard", "AnalyticsCounts", "AnalyticsBucket",
     ]},
 }
 

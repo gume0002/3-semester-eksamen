@@ -2,7 +2,8 @@
 
 **Status:** Fase 1–6 er implementeret: kundeformular → tickets → formularmails (US1), medlemmets
 ticketoversigt, maildialog og kalender med fiktiv demokilde (US2), booking, lukning og aflysning (US3) samt
-hovedkontorets overblik over forespørgsler og udfald (US4). Dashboard og Tableau-eksport kommer i US5.
+hovedkontorets overblik over forespørgsler og udfald (US4) og dashboard med CSV-eksport til Tableau (US5).
+Se [analysis/README.md](../analysis/README.md) for Tableau.
 Alle data er fiktive.
 
 ## Forudsætninger

@@ -16,7 +16,7 @@ Hovedkontoret skal ikke længere afklare og videresende forespørgsler manuelt.
 | Medlemmets ticketoversigt, maildialog med kunden og kalender med fiktiv demokilde (US2) | ✅ Implementeret og testet |
 | Booking, lukning og aflysning (US3) | ✅ Implementeret og testet |
 | Hovedkontorets overblik (US4) | ✅ Implementeret og testet |
-| Dashboard, konvertering og CSV til Tableau (US5) | ⏳ Ikke implementeret |
+| Dashboard, konvertering og CSV til Tableau (US5) | ✅ Implementeret og testet (Tableau-kontrollen udføres af gruppen) |
 | Sletning/anonymisering efter opbevaringsperiode | ⛔ Afventer Danhostels godkendte periode |
 
 Den fulde opgaveliste og status findes i [tasks.md](specs/001-danhostel-gruppeforespoergsler/tasks.md).
@@ -49,6 +49,8 @@ docker compose run --rm api python -m app.demo seed
 
 Første build tager et par minutter. `--wait` venter, til alle tjenester er sunde. Databasen migreres automatisk.
 `seed` indlæser 50 fiktive vandrerhjem og deres konti. Den kan køres igen uden at overskrive noget.
+Til dashboardet kan du desuden indlæse analysens kontrolfixture (seks fiktive sager i marts 2026):
+`docker compose run --rm api python -m app.demo seed --profile analytics`.
 
 ### 4. Prøv systemet
 

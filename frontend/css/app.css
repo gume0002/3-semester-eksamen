@@ -109,3 +109,14 @@ button.danger { background: var(--error); }
 .filters label { margin: 0; }
 ul.plain { list-style: none; margin: 0; padding: 0; }
 ul.plain li + li { margin-top: 0.2rem; }
+
+/* --- US5: dashboard --- */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+.tile { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; display: grid; gap: 0.2rem; }
+.tile strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.tile-label, .tile-hint { color: var(--muted); font-size: 0.85rem; }
+.freshness { color: var(--muted); font-size: 0.9rem; }
+.freshness.error { color: var(--error); font-weight: 600; }
+.dashboard.stale { opacity: 0.5; }
+.tickets td.num { font-variant-numeric: tabular-nums; }
+a.button { display: inline-block; padding: 0.55rem 1.1rem; border-radius: 4px; text-decoration: none; background: #e6edf2; color: var(--text); }
