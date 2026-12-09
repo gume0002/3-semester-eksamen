@@ -14,8 +14,9 @@ function showLogin(message = "") {
   const error = el("p", { class: "error", role: "alert" }, message);
   const form = el(
     "form",
-    { class: "card narrow", "aria-label": "Login" },
+    { "aria-label": "Login" },
     el("h1", {}, "Log ind"),
+    el("p", { class: "hint" }, "For medlemssteder og hovedkontoret."),
     el("label", {}, "Login", el("input", { name: "login", type: "text", autocomplete: "username", required: "" })),
     el("label", {}, "Adgangskode", el("input", { name: "password", type: "password", autocomplete: "current-password", required: "" })),
     error,
@@ -31,7 +32,17 @@ function showLogin(message = "") {
       error.textContent = err.status === 401 ? "Forkert login eller adgangskode" : err.message;
     }
   });
-  main.replaceChildren(form);
+  // Svalesort brandpanel med hvidt primærlogo (designguiden: lyst logo på mørk baggrund).
+  const brand = el(
+    "div",
+    { class: "login-brand" },
+    el("img", { src: "assets/brand/logo-primaer-hvid.svg", alt: "Danhostel", width: "200", height: "75" }),
+    el("div", {},
+      el("h2", {}, "Gruppeforespørgsler"),
+      el("p", {}, "Ét sted til forespørgsler, dialog med gæsterne og bookinger – for værterne og hovedkontoret sammen."),
+    ),
+  );
+  main.replaceChildren(el("div", { class: "login-layout" }, brand, form));
 }
 
 let stopView = null; // stopper automatisk opdatering/kalender, når man skifter visning
@@ -50,6 +61,14 @@ function topbarUser(session) {
   const nav = session.actor.role === "member"
     ? [el("a", { href: "#/tickets" }, "Tickets"), el("a", { href: "#/calendar" }, "Kalender")]
     : [el("a", { href: "#/hq" }, "Forespørgsler"), el("a", { href: "#/hq/dashboard" }, "Dashboard")];
+  // Markér den aktive side i menuen.
+  const fallback = session.actor.role === "member" ? "#/tickets" : "#/hq";
+  const current = ["", "#", "#/"].includes(location.hash) ? fallback : location.hash;
+  for (const link of nav) {
+    const href = link.getAttribute("href");
+    const active = href === "#/hq" ? current === "#/hq" || current.startsWith("#/hq/inquiries") : current.startsWith(href);
+    if (active) link.setAttribute("aria-current", "page");
+  }
   return el("nav", { class: "usernav" }, ...nav, el("span", {}, role), button);
 }
 

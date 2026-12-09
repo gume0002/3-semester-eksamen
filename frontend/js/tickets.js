@@ -51,7 +51,7 @@ export async function renderTicketList(main, { page = 1, state = "" } = {}) {
       el("td", {}, t.group_name),
       el("td", { class: "num" }, t.people),
       el("td", {}, `${t.arrival} – ${t.departure}`),
-      el("td", {}, TICKET_STATES[t.state]),
+      el("td", {}, el("span", { class: `badge state-${t.state}` }, TICKET_STATES[t.state])),
       el("td", {}, new Date(t.received_at).toLocaleString("da-DK")),
     ),
   );
@@ -125,7 +125,7 @@ export async function renderTicketDetail(main, ticketId) {
         "div",
         { class: "toolbar" },
         el("h1", {}, `Ticket ${t.reference}`),
-        el("span", { class: "badge" }, TICKET_STATES[t.state]),
+        el("span", { class: `badge state-${t.state}` }, TICKET_STATES[t.state]),
       ),
       el("p", { class: "hint" }, `Formularmail til jeres indbakke: ${MAIL_STATUS[t.source_mail_status]}`),
       el("p", {}, el("a", { href: `#/calendar?ticket=${t.id}` }, "Vis i kalender og vurdér kapacitet")),

@@ -20,8 +20,8 @@ export const rateText = (rate) =>
 const time = (d) => d.toLocaleTimeString("da-DK");
 const monthText = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("da-DK", { month: "long", year: "numeric" });
 
-function tile(label, value, hint = "") {
-  return el("div", { class: "tile" }, el("span", { class: "tile-label" }, label), el("strong", {}, value),
+function tile(label, value, hint = "", highlight = false) {
+  return el("div", { class: highlight ? "tile highlight" : "tile" }, el("span", { class: "tile-label" }, label), el("strong", {}, value),
     hint ? el("span", { class: "tile-hint" }, hint) : "");
 }
 
@@ -31,6 +31,10 @@ export function renderHqDashboard(main) {
   const content = el("div", { class: "dashboard" });
   const csvLink = el("a", { class: "button secondary", download: "" }, "Hent CSV til Tableau");
   let lastSuccess = null;
+  let lastData = null;
+  // Rækker uden forespørgsler skjules som standard i tabellen (CSV'en indeholder altid alle).
+  const showEmpty = el("input", { type: "checkbox", name: "show_empty" });
+  showEmpty.addEventListener("change", () => lastData && render(lastData));
   let stopped = false;
   let timer = null;
 
@@ -41,14 +45,16 @@ export function renderHqDashboard(main) {
   };
 
   function render(data) {
+    lastData = data;
     const t = data.totals;
-    const rows = data.buckets.map((b) =>
+    const visible = showEmpty.checked ? data.buckets : data.buckets.filter((b) => b.demand > 0);
+    const rows = visible.map((b) =>
       el("tr", {}, el("td", {}, monthText(b.received_month)), el("td", {}, GROUP_TYPES[b.group_type]),
         ...COLUMNS.map(([key]) => el("td", { class: "num" }, key === "conversion_rate" ? rateText(b[key]) : b[key]))));
     content.replaceChildren(
       el("div", { class: "tiles" },
         tile("Forespørgsler", t.demand),
-        tile("Konvertering", rateText(t.conversion_rate), `${t.converted} booket af ${t.denominator} afgjorte`),
+        tile("Konvertering", rateText(t.conversion_rate), `${t.converted} booket af ${t.denominator} afgjorte`, true),
         tile("Afsluttet uden booking", t.closed_without_booking),
         tile("Åbne", t.open),
         tile("Ukendt udfald", t.unknown),
@@ -58,6 +64,7 @@ export function renderHqDashboard(main) {
         "Konvertering = bookede ÷ afgjorte forespørgsler (booket + afsluttet uden booking). Åbne og ukendte indgår ikke. " +
         "Hver forespørgsel tæller én gang, uanset hvor mange steder den er sendt til, og i den måned den blev modtaget. " +
         "En senere aflysning fjerner ikke konverteringen."),
+      el("label", { class: "check" }, showEmpty, "Vis måneder og typer uden forespørgsler (de er altid med i CSV'en)"),
       rows.length
         ? el("table", { class: "tickets" },
             el("thead", {}, el("tr", {}, el("th", {}, "Modtaget"), el("th", {}, "Type"), ...COLUMNS.map(([, h]) => el("th", {}, h)))),

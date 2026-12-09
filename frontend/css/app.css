@@ -1,122 +1,260 @@
+/* Danhostel – fælles stylesheet efter Danhostels designguide.
+ *
+ * Farver (designguide s. 43–44):
+ *   Primære:   Varm ler #D1B49E · Svale-sort #323A38   – bærer identiteten, bruges mest
+ *   Sekundære: Himmelblå #B3C7E1 · Støvgrøn #97957F    – moderat, variation og struktur
+ *   Accent:    Havblå #497D92 · Daggry rosa #EAA6B0 · Lerrød #D98869 – sparsomt (fx knapper, fremhævning)
+ * Typografi (s. 46–47): Asul til overskrifter og større tekster; Readex Pro til brødtekst, formularer og tabeller.
+ * Digitalt udtryk (s. 79–80): varm ler-topbar med svalesort logo, svalesorte paneler, pilleformede felter og
+ * himmelblå knapper. Logo: mindst 170 px bredt, med luft omkring, aldrig svalesort på mørk baggrund (s. 31–40).
+ * Lysere/mørkere toner nedenfor er tone-i-tone-varianter af brandfarverne (fx til baggrunde og læsbar tekst).
+ */
+
+@font-face { font-family: "Asul"; font-weight: 400; font-style: normal; font-display: swap; src: url("../vendor/fonts/asul-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Asul"; font-weight: 700; font-style: normal; font-display: swap; src: url("../vendor/fonts/asul-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Readex Pro"; font-weight: 300; font-style: normal; font-display: swap; src: url("../vendor/fonts/readex-pro-latin-300-normal.woff2") format("woff2"); }
+@font-face { font-family: "Readex Pro"; font-weight: 400; font-style: normal; font-display: swap; src: url("../vendor/fonts/readex-pro-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Readex Pro"; font-weight: 500; font-style: normal; font-display: swap; src: url("../vendor/fonts/readex-pro-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Readex Pro"; font-weight: 600; font-style: normal; font-display: swap; src: url("../vendor/fonts/readex-pro-latin-600-normal.woff2") format("woff2"); }
+
 :root {
-  --bg: #f4f6f8;
-  --card: #ffffff;
-  --text: #1d2730;
-  --muted: #5b6875;
-  --brand: #0b5c7a;
-  --border: #d5dde4;
-  --error: #b42318;
-  --demo: #8a4b00;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Brandfarver */
+  --varm-ler: #d1b49e;
+  --svale-sort: #323a38;
+  --himmel-blaa: #b3c7e1;
+  --stoev-groen: #97957f;
+  --hav-blaa: #497d92;
+  --daggry-rosa: #eaa6b0;
+  --ler-roed: #d98869;
+
+  /* Tone-i-tone */
+  --varm-ler-lys: #efe4da;
+  --varm-ler-svag: #f7f1ec;
+  --himmel-blaa-lys: #e3ebf5;
+  --stoev-groen-lys: #e4e3dc;
+  --daggry-rosa-lys: #f8e1e5;
+  --ler-roed-moerk: #9c4d30;   /* læsbar fejltekst på lys baggrund */
+  --svale-sort-blid: #5b625f;  /* dæmpet brødtekst med tilstrækkelig kontrast */
+
+  /* Roller */
+  --bg: #faf7f4;
+  --surface: #ffffff;
+  --text: var(--svale-sort);
+  --muted: var(--svale-sort-blid);
+  --line: #e7ddd4;
+  --focus: var(--hav-blaa);
+  --radius: 16px;
+  --radius-sm: 6px;
+  --font-heading: "Asul", Georgia, "Times New Roman", serif;
+  --font-body: "Readex Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  color-scheme: light;
+  font-family: var(--font-body);
+  font-weight: 300;
   color: var(--text);
   background: var(--bg);
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); line-height: 1.5; }
+strong, b { font-weight: 500; }
 
+/* --- Overskrifter: Asul ------------------------------------------------------------------ */
+h1, h2, h3, .tile strong { font-family: var(--font-heading); font-weight: 400; color: var(--svale-sort); letter-spacing: 0.01em; }
+h1 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); line-height: 1.15; margin: 0 0 0.6rem; }
+h2 { font-size: 1.4rem; line-height: 1.2; margin: 1.5rem 0 0.75rem; }
+h3 { font-size: 1.15rem; margin: 0 0 0.6rem; }
+a { color: var(--hav-blaa); text-underline-offset: 0.18em; }
+a:hover { color: var(--svale-sort); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* --- Topbar: varm ler med svalesort primærlogo ------------------------------------------- */
 .topbar {
-  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
-  padding: 0.75rem 1rem; background: var(--brand); color: #fff;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; flex-wrap: wrap;
+  padding: 0.6rem clamp(1rem, 3vw, 2.5rem); background: var(--varm-ler); color: var(--svale-sort);
 }
-.brand { font-weight: 600; }
-.demo-badge { font-size: 0.85rem; background: #fff3e0; color: var(--demo); padding: 0.2rem 0.6rem; border-radius: 999px; }
+.brand { display: inline-flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit; padding: 0.35rem 0; }
+.brand img { width: 226px; height: auto; display: block; } /* synligt logo ≥ 170 px (designguidens minimum) */
+.brand-sub { font-family: var(--font-body); font-weight: 300; font-size: 0.95rem; letter-spacing: 0.04em; border-left: 1px solid rgb(50 58 56 / 0.35); padding-left: 1rem; }
+.demo-badge { font-size: 0.8rem; font-weight: 400; background: var(--varm-ler-svag); color: var(--svale-sort); padding: 0.25rem 0.8rem; border-radius: 999px; }
+.usernav { display: flex; align-items: center; gap: 0.4rem 1.25rem; flex-wrap: wrap; font-weight: 400; }
+.usernav a { color: var(--svale-sort); text-decoration: none; padding: 0.2rem 0; border-bottom: 2px solid transparent; }
+.usernav a:hover, .usernav a[aria-current="page"] { border-bottom-color: var(--svale-sort); }
+.usernav span { font-size: 0.9rem; opacity: 0.8; }
+.usernav button { padding: 0.45rem 1.1rem; border-radius: 999px; }
 
-main { max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
-.card.narrow { max-width: 380px; margin: 3rem auto; }
-h1 { font-size: 1.4rem; margin-top: 0; }
+/* --- Layout og kort ----------------------------------------------------------------------- */
+main { max-width: 1120px; margin: clamp(1.25rem, 3vw, 2.5rem) auto; padding: 0 1rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(1.1rem, 2.5vw, 2rem); }
+section.card + section.card, section.card + form.card { margin-top: 1.25rem; }
+.card.narrow { max-width: 420px; margin: 3rem auto; }
+.card > h1:first-child, .card > h2:first-child { margin-top: 0; }
+p { margin: 0 0 0.8rem; }
+.hint { color: var(--muted); font-size: 0.9rem; }
+.error { color: var(--ler-roed-moerk); font-weight: 400; min-height: 1.2em; }
+.error:not(:empty) { background: var(--daggry-rosa-lys); border-left: 4px solid var(--ler-roed); padding: 0.55rem 0.8rem; border-radius: var(--radius-sm); }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.toolbar h1 { margin: 0; }
 
-fieldset { border: 1px solid var(--border); border-radius: 6px; margin: 1rem 0; padding: 0.75rem 1rem; }
-legend { font-weight: 600; padding: 0 0.3rem; }
-label { display: block; margin: 0.5rem 0; font-size: 0.95rem; }
+/* Svalesort panel (»Book din overnatning her«-udtrykket) */
+.panel-dark { background: var(--svale-sort); color: #fff; border-radius: var(--radius); padding: clamp(1.25rem, 3vw, 2.25rem); }
+.panel-dark h1, .panel-dark h2 { color: #fff; }
+.panel-dark p { color: rgb(255 255 255 / 0.85); }
+
+/* --- Formularer: pilleformede felter i varm ler-toner ------------------------------------ */
+fieldset { border: 0; border-top: 1px solid var(--line); margin: 1.5rem 0 0; padding: 1.25rem 0 0; }
+legend { font-family: var(--font-heading); font-size: 1.2rem; padding: 0 0.6rem 0 0; color: var(--svale-sort); }
+label { display: block; margin: 0.65rem 0; font-size: 0.92rem; font-weight: 400; }
 input, select, textarea {
-  display: block; width: 100%; margin-top: 0.25rem; padding: 0.45rem 0.5rem;
-  font: inherit; border: 1px solid var(--border); border-radius: 4px; background: #fff;
+  display: block; width: 100%; margin-top: 0.3rem; padding: 0.65rem 1.1rem;
+  font: inherit; font-weight: 300; color: var(--svale-sort);
+  background: var(--varm-ler-lys); border: 1px solid transparent; border-radius: 999px;
 }
-.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0 1rem; }
-.hint { color: var(--muted); font-size: 0.9rem; margin: 0.25rem 0; }
-.error { color: var(--error); min-height: 1.2em; }
-
-button {
-  font: inherit; padding: 0.55rem 1.1rem; border: 0; border-radius: 4px;
-  background: var(--brand); color: #fff; cursor: pointer;
-}
-button.secondary { background: #e6edf2; color: var(--text); }
-button:disabled { opacity: 0.6; cursor: not-allowed; }
-
-.site-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 1rem; max-height: 320px; overflow-y: auto; }
-.site { display: flex; align-items: center; gap: 0.4rem; margin: 0.2rem 0; }
-.site input { width: auto; display: inline; margin: 0; }
-.site[hidden] { display: none; }
-
-/* --- US2: medlemmets tickets, mails og kalender --- */
-main { max-width: 1100px; }
-.usernav { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-.usernav a { color: #fff; }
-.usernav button { padding: 0.3rem 0.8rem; }
-.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-label.inline { display: flex; align-items: center; gap: 0.5rem; }
+textarea { border-radius: var(--radius); resize: vertical; }
+select { appearance: none; padding-right: 2.5rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--svale-sort) 50%), linear-gradient(135deg, var(--svale-sort) 50%, transparent 50%);
+  background-position: calc(100% - 1.25rem) 55%, calc(100% - 0.95rem) 55%; background-size: 0.35rem 0.35rem; background-repeat: no-repeat; }
+input::placeholder, textarea::placeholder { color: var(--svale-sort-blid); opacity: 0.75; }
+input:hover, select:hover, textarea:hover { border-color: var(--varm-ler); }
+input:focus, select:focus, textarea:focus { background: #fff; border-color: var(--hav-blaa); outline: 2px solid var(--himmel-blaa); outline-offset: 0; }
+input:disabled { opacity: 0.6; }
+input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--hav-blaa); flex: none; border-radius: 4px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 1rem; }
+label.inline { display: flex; align-items: center; gap: 0.6rem; margin: 0; }
 label.inline select { width: auto; margin: 0; }
-table.tickets { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-.tickets th, .tickets td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--border); }
-.tickets td.num { text-align: right; }
-.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; gap: 0.5rem; }
-.badge { font-size: 0.8rem; background: #e6edf2; padding: 0.15rem 0.55rem; border-radius: 999px; }
-dl.fields { display: grid; grid-template-columns: minmax(140px, max-content) 1fr; gap: 0.3rem 1rem; }
-dl.fields dt { color: var(--muted); }
-dl.fields dd { margin: 0; overflow-wrap: anywhere; }
-section.card + section.card { margin-top: 1rem; }
-.messages { display: grid; gap: 0.75rem; margin-bottom: 1.5rem; }
-.message { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; }
-.message.in { border-left: 4px solid #2e7d32; }
-.message.out { border-left: 4px solid var(--brand); }
-.message.status-failed, .message.status-unknown { border-left-color: var(--error); }
-.message header { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-.message time { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
-.message .subject { font-weight: 600; margin: 0.5rem 0 0.25rem; }
-.message pre.body { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 0; max-height: 400px; overflow-y: auto; }
-.actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
-.compose { border-top: 1px solid var(--border); padding-top: 1rem; }
-.demo-note { background: #fff3e0; color: var(--demo); padding: 0.5rem 0.75rem; border-radius: 4px; }
-.assessment { margin: 0.3rem 0; }
-.assessment.sufficient { color: #2e7d32; }
-.assessment.insufficient { color: var(--error); }
-.assessment.unknown { color: var(--muted); }
-.legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.9rem; }
-.legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
-.swatch { width: 0.9rem; height: 0.9rem; border-radius: 2px; display: inline-block; }
-.swatch[data-source="requested_period"] { background: #0b5c7a; }
-.swatch[data-source="alternative_period"] { background: #6b8fa3; }
-.swatch[data-source="own_booking"] { background: #2e7d32; }
-.swatch[data-source="demo_calendar"] { background: #8a4b00; }
-.calendar { margin-top: 1rem; }
-@media (max-width: 640px) {
-  dl.fields { grid-template-columns: 1fr; }
-  table.tickets { display: block; overflow-x: auto; }
+label.check { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 300; }
+label.check input { margin-top: 0.2rem; }
+
+/* --- Knapper: himmelblå primær (accent til CTA), rolige sekundære ------------------------- */
+button, a.button {
+  display: inline-block; font: inherit; font-weight: 500; font-size: 0.95rem; line-height: 1.2; text-decoration: none;
+  padding: 0.75rem 1.4rem; border: 1px solid transparent; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--himmel-blaa); color: var(--svale-sort);
 }
+button:hover, a.button:hover { background: #a2bad8; color: var(--svale-sort); }
+button.secondary, a.button.secondary { background: transparent; border-color: var(--svale-sort); color: var(--svale-sort); }
+button.secondary:hover, a.button.secondary:hover { background: var(--varm-ler-lys); }
+button.danger { background: var(--ler-roed); color: var(--svale-sort); }
+button.danger:hover { background: #cf7a5a; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+.actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.75rem; }
 
-/* --- US3: udfald --- */
-.outcome-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-.outcome-form { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; }
-.outcome-form h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
-label.check { display: flex; gap: 0.5rem; align-items: flex-start; }
-label.check input { width: auto; margin-top: 0.2rem; }
-button.danger { background: var(--error); }
+/* --- Login: svalesort brandpanel + formular ---------------------------------------------- */
+.login-layout { display: grid; grid-template-columns: 1fr 1fr; max-width: 920px; margin: clamp(1.5rem, 5vw, 4rem) auto; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.login-brand { background: var(--svale-sort); color: #fff; padding: clamp(1.75rem, 4vw, 3rem); display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+.login-brand img { width: 200px; height: auto; }
+.login-brand h2 { color: #fff; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); margin: 0 0 0.5rem; }
+.login-brand p { color: rgb(255 255 255 / 0.85); margin: 0; }
+.login-layout form { padding: clamp(1.75rem, 4vw, 3rem); }
+.login-layout form button { width: 100%; margin-top: 0.5rem; }
 
-/* --- US4: hovedkontorets overblik --- */
-.filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; margin-bottom: 1rem; }
-.filters label { margin: 0; }
+/* --- Kundeformular ---------------------------------------------------------------------- */
+#inquiry-form { padding-top: 0; overflow: hidden; }
+.form-intro { margin: 0 calc(-1 * clamp(1.1rem, 2.5vw, 2rem)) 0.5rem; border-radius: 0; padding-block: clamp(1.75rem, 4vw, 2.75rem); }
+.form-intro h1 { color: #fff; }
+.site-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.35rem 1rem; max-height: 340px; overflow-y: auto; padding: 0.75rem; border-radius: var(--radius); background: var(--varm-ler-svag); border: 1px solid var(--line); }
+.site { display: flex; align-items: center; gap: 0.55rem; margin: 0; padding: 0.35rem 0.6rem; border-radius: 999px; font-weight: 300; cursor: pointer; }
+.site:hover { background: var(--varm-ler-lys); }
+.site:has(input:checked) { background: var(--himmel-blaa-lys); font-weight: 400; }
+.site[hidden] { display: none; }
+#inquiry-form > button[type="submit"] { margin-top: 1rem; padding: 0.9rem 2rem; font-size: 1rem; }
+
+/* --- Tabeller (Readex Pro, rolige linjer) ---------------------------------------------- */
+table.tickets { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+.tickets th { text-align: left; font-weight: 500; font-size: 0.85rem; padding: 0.65rem 0.6rem; background: var(--varm-ler-svag); border-bottom: 1px solid var(--line); }
+.tickets td { padding: 0.65rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tickets tbody tr:hover { background: var(--varm-ler-svag); }
+.tickets td.num, .tickets th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tickets a { font-weight: 500; }
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; gap: 0.5rem; font-size: 0.9rem; color: var(--muted); }
+
+/* --- Badges og status ------------------------------------------------------------------- */
+.badge { display: inline-block; font-size: 0.8rem; font-weight: 400; background: var(--himmel-blaa-lys); color: var(--svale-sort); padding: 0.2rem 0.7rem; border-radius: 999px; }
+
+.badge.state-open { background: var(--himmel-blaa-lys); }
+.badge.state-booked { background: var(--stoev-groen-lys); }
+.badge.state-closed_without_booking { background: var(--varm-ler-lys); }
+.badge.state-cancelled { background: var(--daggry-rosa-lys); }
+
+/* --- Ticketdetalje -------------------------------------------------------------------- */
+dl.fields { display: grid; grid-template-columns: minmax(150px, max-content) 1fr; gap: 0.45rem 1.25rem; margin: 1rem 0 0; }
+dl.fields dt { color: var(--muted); font-size: 0.9rem; }
+dl.fields dd { margin: 0; overflow-wrap: anywhere; }
+
+/* --- Mailhistorik --------------------------------------------------------------------- */
+.messages { display: grid; gap: 0.85rem; margin-bottom: 1.75rem; }
+.message { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; background: var(--surface); border-left-width: 5px; }
+.message.out { border-left-color: var(--hav-blaa); }
+.message.in { border-left-color: var(--stoev-groen); background: var(--varm-ler-svag); }
+.message.status-failed, .message.status-unknown { border-left-color: var(--ler-roed); }
+.message header { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; font-size: 0.9rem; }
+.message header strong { font-weight: 500; }
+.message time { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
+.message .subject { font-family: var(--font-heading); font-size: 1.05rem; margin: 0.6rem 0 0.3rem; }
+.message pre.body { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 0; max-height: 420px; overflow-y: auto; }
+.message.status-failed .badge, .message.status-unknown .badge { background: var(--daggry-rosa-lys); }
+.message.status-sent .badge, .message.status-received .badge { background: var(--stoev-groen-lys); }
+.compose { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+.compose h2 { margin-top: 0; }
+
+/* --- Udfald (booking/lukning) --------------------------------------------------------- */
+.outcome-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.outcome-form { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; background: var(--varm-ler-svag); }
+.outcome-form h3 { margin-bottom: 0.4rem; }
+
+/* --- Kalender og kapacitet ------------------------------------------------------------ */
+.demo-note { background: var(--varm-ler-lys); color: var(--svale-sort); padding: 0.7rem 1rem; border-radius: var(--radius-sm); border-left: 4px solid var(--varm-ler); }
+.demo-note.connected { background: var(--daggry-rosa-lys); border-left-color: var(--daggry-rosa); }
+.availability h2 { font-size: 1.2rem; }
+.assessment { margin: 0.35rem 0; padding: 0.55rem 0.9rem; border-radius: var(--radius-sm); background: var(--varm-ler-svag); border-left: 4px solid var(--stoev-groen); }
+.assessment.sufficient { border-left-color: var(--hav-blaa); background: var(--himmel-blaa-lys); }
+.assessment.insufficient { border-left-color: var(--ler-roed); background: var(--daggry-rosa-lys); }
+.assessment.unknown { border-left-color: var(--stoev-groen); }
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.88rem; margin-top: 1rem; }
+.legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+.swatch { width: 0.95rem; height: 0.95rem; border-radius: 999px; display: inline-block; }
+.swatch[data-source="requested_period"] { background: var(--hav-blaa); }
+.swatch[data-source="alternative_period"] { background: var(--himmel-blaa); }
+.swatch[data-source="own_booking"] { background: var(--svale-sort); }
+.swatch[data-source="demo_calendar"] { background: var(--daggry-rosa); }
+.calendar { margin-top: 1rem; }
+/* FullCalendar »classic« tema i Danhostels farver */
+.calendar {
+  --fc-classic-button: var(--svale-sort);
+  --fc-classic-button-border: var(--svale-sort);
+  --fc-classic-button-strong: #232a28;
+  --fc-classic-button-strong-border: #232a28;
+  --fc-classic-primary: var(--hav-blaa);
+  --fc-classic-today: rgb(209 180 158 / 0.25);
+  --fc-classic-highlight: rgb(179 199 225 / 0.35);
+  font-family: var(--font-body);
+}
+.calendar h2 { font-family: var(--font-heading); }
+
+/* --- Hovedkontor: filtre, lister og dashboard ---------------------------------------- */
+.filters { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: flex-end; margin: 1rem 0 1.25rem; }
+.filters label { margin: 0; min-width: 170px; }
 ul.plain { list-style: none; margin: 0; padding: 0; }
-ul.plain li + li { margin-top: 0.2rem; }
+ul.plain li + li { margin-top: 0.25rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.85rem; margin: 1.25rem 0; }
+.tile { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: 0.15rem; background: var(--varm-ler-svag); }
+.tile strong { font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile-label { color: var(--muted); font-size: 0.85rem; font-weight: 400; }
+.tile-hint { color: var(--muted); font-size: 0.82rem; }
+.tile.highlight { background: var(--svale-sort); border-color: var(--svale-sort); } /* konvertering fremhæves */
+.tile.highlight strong { color: #fff; }
+.tile.highlight .tile-label, .tile.highlight .tile-hint { color: rgb(255 255 255 / 0.8); }
+.freshness { color: var(--muted); font-size: 0.88rem; }
+.freshness.error { color: var(--ler-roed-moerk); font-weight: 400; }
+.dashboard.stale { opacity: 0.5; filter: grayscale(0.4); }
 
-/* --- US5: dashboard --- */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
-.tile { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; display: grid; gap: 0.2rem; }
-.tile strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-.tile-label, .tile-hint { color: var(--muted); font-size: 0.85rem; }
-.freshness { color: var(--muted); font-size: 0.9rem; }
-.freshness.error { color: var(--error); font-weight: 600; }
-.dashboard.stale { opacity: 0.5; }
-.tickets td.num { font-variant-numeric: tabular-nums; }
-a.button { display: inline-block; padding: 0.55rem 1.1rem; border-radius: 4px; text-decoration: none; background: #e6edf2; color: var(--text); }
+/* --- Mobil ---------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .login-layout { grid-template-columns: 1fr; }
+  .brand-sub { display: none; }
+  dl.fields { grid-template-columns: 1fr; gap: 0.1rem 0; }
+  dl.fields dd { margin-bottom: 0.5rem; }
+  table.tickets { display: block; overflow-x: auto; white-space: nowrap; }
+  .message time { margin-left: 0; width: 100%; }
+}

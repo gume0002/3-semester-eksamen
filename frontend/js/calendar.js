@@ -13,11 +13,13 @@ const REASON = {
   source_error: "demokilden kunne ikke hentes",
   no_capacity_data: "kilden har ingen sengetal",
 };
+// Designguidens farver: havblå/himmelblå til kundens perioder, svalesort til egne bookinger,
+// daggry rosa til de fiktive demodata (accentfarve, så de skiller sig tydeligt ud).
 const COLORS = {
-  requested_period: "#0b5c7a",
-  alternative_period: "#6b8fa3",
-  own_booking: "#2e7d32",
-  demo_calendar: "#8a4b00",
+  requested_period: { bg: "#497d92", text: "#ffffff" },
+  alternative_period: { bg: "#b3c7e1", text: "#323a38" },
+  own_booking: { bg: "#323a38", text: "#ffffff" },
+  demo_calendar: { bg: "#eaa6b0", text: "#323a38" },
 };
 
 let loading = null;
@@ -121,7 +123,8 @@ export async function renderCalendar(main, ticketId) {
             start: e.arrival,
             end: e.departure, // afrejsedagen er eksklusiv: nætterne er [ankomst, afrejse)
             allDay: true,
-            color: COLORS[e.source],
+            color: COLORS[e.source].bg, // FullCalendar 7: color/contrastColor pr. begivenhed
+            contrastColor: COLORS[e.source].text,
           })),
         );
       } catch (err) {
