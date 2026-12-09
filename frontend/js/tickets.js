@@ -169,7 +169,7 @@ export async function renderTicketList(main, { page = 1, state = "" } = {}, sess
     hero,
     el("div", { class: "workspace" },
       el("section", { class: "card" },
-        el("div", { class: "toolbar" }, el("h1", {}, "Mine tickets"), el("label", { class: "inline" }, "Status ", filter)),
+        el("div", { class: "toolbar" }, el("h2", {}, "Mine tickets"), el("label", { class: "inline" }, "Status ", filter)),
         table,
         el("div", { class: "pager" }, prev, el("span", {}, `Side ${data.page} af ${pages} · ${data.total} i alt`), next),
       ),
