@@ -86,3 +86,20 @@ def require_head_office(actor: CurrentActor) -> Actor:
 MemberActor = Annotated[Actor, Depends(require_member)]
 HeadOfficeActor = Annotated[Actor, Depends(require_head_office)]
 CsrfActor = Annotated[Actor, Depends(require_csrf)]
+
+
+# --- Integrationer, som tests kan erstatte via app.dependency_overrides ----------------------
+
+
+def get_mail_transport():
+    """SMTP-afsendelse for medlemmets manuelle afsendelse (samme klassificering som workeren)."""
+    from app.integrations.mail import SmtpTransport
+
+    s = get_settings()
+    return SmtpTransport(s.smtp_host, s.smtp_port, s.mail_timeout_seconds, s.mailbox_password).send
+
+
+def get_calendar_source():
+    from app.integrations.demo_calendar import DemoCalendarSource
+
+    return DemoCalendarSource()

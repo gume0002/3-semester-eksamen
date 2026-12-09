@@ -10,6 +10,7 @@ import uuid
 from datetime import date, datetime, timezone
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Date,
@@ -42,6 +43,7 @@ MAIL_KINDS = ("form_notification", "offer", "rejection", "dialogue", "booking_co
 MAIL_DIRECTIONS = ("outbound", "inbound")
 MAIL_STATUSES = ("draft", "pending", "sending", "sent", "failed", "unknown", "received")
 SEND_RESULTS = ("sent", "failed", "unknown")
+RECEIPT_RESULTS = ("linked", "own_notification", "unmatched", "conflict", "unsupported")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -245,3 +247,48 @@ class SendAttempt(Base):
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     result: Mapped[str | None] = mapped_column(String(10), nullable=True)
     transport_error_code: Mapped[str | None] = mapped_column(String(60), nullable=True)
+
+
+# --- US2: indgående mails og demokalender ----------------------------------------------
+
+
+class MailboxReceipt(Base):
+    """Teknisk kvittering for én behandlet mail i en medlemsindbakke (mailbox, UIDVALIDITY, UID).
+
+    Kvitteringen og en eventuelt tilknyttet MailMessage gemmes i samme transaktion. Et uafklaret
+    match bliver kun en kvittering med årsagskode; mailen ligger fortsat i testpostkassen.
+    """
+
+    __tablename__ = "mailbox_receipts"
+    __table_args__ = (
+        UniqueConstraint("mailbox", "uidvalidity", "uid", name="uq_receipt_imap_identity"),
+        CheckConstraint(_in("result", RECEIPT_RESULTS), name="result_valid"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    member_site_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member_sites.id"), index=True)
+    mailbox: Mapped[str] = mapped_column(String(254))
+    uidvalidity: Mapped[int] = mapped_column(BigInteger)
+    uid: Mapped[int] = mapped_column(BigInteger)
+    internet_message_id: Mapped[str | None] = mapped_column(String(300), nullable=True, index=True)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    result: Mapped[str] = mapped_column(String(20))
+    reason_code: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    mail_message_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("mail_messages.id"), nullable=True)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class DemoCalendarConnection(Base):
+    """Medlemsstedets tilslutning til den interne, fiktive demokalender (ingen rigtig integration).
+
+    snapshot indeholder fiktive begivenheder, frie senge pr. nat og dækningsperioden.
+    """
+
+    __tablename__ = "demo_calendar_connections"
+
+    member_site_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member_sites.id"), primary_key=True)
+    connected: Mapped[bool] = mapped_column(Boolean, default=True)
+    snapshot_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    valid_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    snapshot: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    source_error: Mapped[str | None] = mapped_column(String(60), nullable=True)

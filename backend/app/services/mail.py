@@ -1,4 +1,4 @@
-"""Mailforretningsregler: oprettelse af formularmails og afsendelse af systemmails.
+"""Mailforretningsregler: formularmails, medlemmets dialog, afsendelse og indlæsning af kundesvar.
 
 Mailstatus holdes adskilt fra ticket-/bookingstatus. Teksten gemmes altid før
 afsendelse; SMTP sker uden for databasetransaktionen (efter commit).
@@ -8,15 +8,28 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import uuid
 from collections.abc import Callable
 from datetime import datetime, timezone
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.data.models import FormSubmission, Inquiry, MailMessage, MemberSite, SendAttempt, Ticket
+from app.data.models import (
+    FormSubmission,
+    Inquiry,
+    MailboxReceipt,
+    MailMessage,
+    MemberSite,
+    SendAttempt,
+    Ticket,
+)
 from app.data.repositories import mail as repo
-from app.integrations.mail import OutgoingMail, SendOutcome, build_mime, new_message_id
+from app.data.repositories import tickets as ticket_repo
+from app.integrations.mail import OutgoingMail, SendOutcome, build_mime, new_message_id, parse_mail
+from app.services import mail_matching as matching
+from app.services.errors import Conflict, NotFound, ValidationFailed
 from app.services.safe_logging import log_event
 
 logger = logging.getLogger(__name__)
@@ -134,23 +147,279 @@ def send_pending_system_mails(session_factory: Callable[[], Session], send: Tran
         except Exception:  # uventet fejl i transport: resultat ukendt, ingen retry
             outcome = SendOutcome("unknown", "transport_exception")
         with session_factory() as db:
-            message = db.get(MailMessage, message_id)
-            attempt = db.get(SendAttempt, attempt_id)
-            now = datetime.now(timezone.utc)
-            attempt.ended_at = now
-            attempt.result = outcome.result
-            attempt.transport_error_code = outcome.error_code
-            message.status = outcome.result
-            message.error_code = outcome.error_code
-            if outcome.result == "sent":
-                message.accepted_at = now
-            db.commit()
-        log_event(
-            logger,
-            "system_mail_send",
-            message_id=message_id,
-            status=outcome.result,
-            error_code=outcome.error_code,
-            level=logging.INFO if outcome.result == "sent" else logging.WARNING,
-        )
+            _finish_attempt(db, message_id, attempt_id, outcome)
     return len(claimed)
+
+
+# --- US2: medlemmets kladder, afsendelse og manuelt genforsøg ------------------------------
+
+MEMBER_KINDS = ("offer", "rejection", "dialogue")
+SYSTEM_KINDS = ("form_notification", "booking_confirmation")
+MAX_SUBJECT = 200
+MAX_BODY = 32_000
+
+
+def _text_hash(subject: str, body: str) -> str:
+    return _hash(f"{subject}\n\n{body}".encode())
+
+
+def _subject_with_reference(subject: str, reference: str) -> str:
+    """Kundevendte mails har altid ticketreferencen i emnet."""
+    subject = subject.strip()
+    return subject if reference in subject else f"[{reference}] {subject}"
+
+
+def _check_lengths(subject: str, body: str) -> None:
+    if not subject.strip() or not body.strip():
+        raise ValidationFailed("Emne og tekst skal udfyldes", code="message_empty")
+    if len(subject) > MAX_SUBJECT or len(body) > MAX_BODY:
+        raise ValidationFailed("Emne eller tekst er for lang", code="message_too_long")
+    if any(ch in subject for ch in "\r\n\x00"):
+        # Linjeskift i emnet kunne ellers bruges til at indsætte egne mailheaders.
+        raise ValidationFailed("Emnet må ikke indeholde linjeskift", code="message_subject_invalid")
+
+
+def _own_ticket(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID) -> Ticket:
+    ticket = ticket_repo.lock_for_site(db, site_id, ticket_id)
+    if ticket is None:  # findes ikke ELLER tilhører et andet sted: samme svar
+        raise NotFound("Ticketen findes ikke", code="ticket_not_found")
+    return ticket
+
+
+def create_draft(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID, kind: str, subject: str, body: str) -> MailMessage:
+    if kind not in MEMBER_KINDS:
+        raise ValidationFailed("Ugyldig beskedtype", code="message_kind_invalid")
+    _check_lengths(subject, body)
+    ticket = _own_ticket(db, site_id, ticket_id)
+    site = db.get(MemberSite, site_id)
+    customer = ticket_repo.customer_email(db, ticket.id)
+    # Modtager og afsender bestemmes af ticket og konfiguration – aldrig af klienten.
+    subject = _subject_with_reference(subject, ticket.reference)
+    message = MailMessage(
+        ticket_id=ticket.id,
+        kind=kind,
+        direction="outbound",
+        from_address=site.mailbox_address,
+        to_address=customer,
+        subject=subject,
+        text_body=body,
+        content_hash=_text_hash(subject, body),
+        status="draft",
+    )
+    db.add(message)
+    db.commit()
+    log_event(logger, "message_draft_created", message_id=message.id, ticket_id=ticket.id, message_kind=kind)
+    return message
+
+
+def edit_draft(
+    db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID, message_id: uuid.UUID, subject: str, body: str
+) -> MailMessage:
+    _check_lengths(subject, body)
+    ticket = _own_ticket(db, site_id, ticket_id)
+    message = repo.lock_message(db, ticket.id, message_id)
+    if message is None:
+        raise NotFound("Beskeden findes ikke", code="message_not_found")
+    if message.kind not in MEMBER_KINDS or message.direction != "outbound":
+        raise Conflict("Systemmails og modtagne mails kan ikke redigeres", code="message_not_editable")
+    if message.status not in ("draft", "failed"):
+        raise Conflict("Kun kladder og kendt fejlede beskeder kan redigeres", code="message_not_editable")
+    subject = _subject_with_reference(subject, ticket.reference)
+    # Rettelse efter kendt fejl: nye MIME-bytes og nyt Message-ID ved næste afsendelse.
+    # Tidligere forsøg bevarer deres indholdshash i send_attempts.
+    message.subject = subject
+    message.text_body = body
+    message.content_hash = _text_hash(subject, body)
+    message.raw_mime = None
+    message.internet_message_id = None
+    message.status = "draft"
+    message.error_code = None
+    db.commit()
+    log_event(logger, "message_draft_edited", message_id=message.id, ticket_id=ticket.id)
+    return message
+
+
+def _prepare_mime(db: Session, message: MailMessage) -> None:
+    """Dan de præcise bytes én gang før første forsøg (og igen efter en rettelse)."""
+    if message.raw_mime is not None:
+        return  # genforsøg sender præcis det samme indhold med samme Message-ID
+    previous = repo.latest_inbound(db, message.ticket_id)
+    in_reply_to = previous.internet_message_id if previous else None
+    message_id = new_message_id(get_settings().message_id_domain)
+    raw = build_mime(
+        OutgoingMail(
+            from_address=message.from_address,
+            to_address=message.to_address,
+            subject=message.subject,
+            text_body=message.text_body,
+            reply_to=message.reply_to,
+            in_reply_to=in_reply_to,
+            references=in_reply_to,
+        ),
+        message_id,
+    )
+    message.internet_message_id = message_id
+    message.raw_mime = raw
+    message.content_hash = _hash(raw)
+
+
+def claim_manual_send(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID, message_id: uuid.UUID) -> tuple:
+    """Trin 1 af manuel afsendelse: lås, kontrollér status, gem forsøget og commit før SMTP."""
+    ticket = _own_ticket(db, site_id, ticket_id)
+    message = repo.lock_message(db, ticket.id, message_id)
+    if message is None:
+        raise NotFound("Beskeden findes ikke", code="message_not_found")
+    if message.direction != "outbound":
+        raise Conflict("Modtagne mails kan ikke sendes", code="message_not_sendable")
+    allowed = ("draft", "failed") if message.kind in MEMBER_KINDS else ("failed",)
+    if message.status not in allowed:
+        # sending/unknown/sent/pending: ingen blind gensendelse.
+        raise Conflict("Beskeden kan ikke sendes i sin nuværende status", code=f"message_{message.status}")
+    _prepare_mime(db, message)
+    message.status = "sending"
+    message.error_code = None
+    attempt = SendAttempt(mail_message_id=message.id, content_hash=message.content_hash)
+    db.add(attempt)
+    db.commit()
+    return message.id, attempt.id, message.raw_mime, message.from_address, message.to_address
+
+
+def _finish_attempt(db: Session, message_id: uuid.UUID, attempt_id: uuid.UUID, outcome: SendOutcome) -> MailMessage:
+    message = db.get(MailMessage, message_id)
+    attempt = db.get(SendAttempt, attempt_id)
+    now = datetime.now(timezone.utc)
+    attempt.ended_at = now
+    attempt.result = outcome.result
+    attempt.transport_error_code = outcome.error_code
+    message.status = outcome.result
+    message.error_code = outcome.error_code
+    if outcome.result == "sent":
+        message.accepted_at = now
+    db.commit()
+    log_event(
+        logger,
+        "mail_send",
+        message_id=message_id,
+        status=outcome.result,
+        error_code=outcome.error_code,
+        level=logging.INFO if outcome.result == "sent" else logging.WARNING,
+    )
+    return message
+
+
+def send_message(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID, message_id: uuid.UUID, send: Transport) -> MailMessage:
+    """Manuel afsendelse eller genforsøg af kendt fejl. Ændrer aldrig ticket-/bookingstatus."""
+    message_id, attempt_id, raw, from_address, to_address = claim_manual_send(db, site_id, ticket_id, message_id)
+    try:
+        outcome = send(raw, from_address, to_address)
+    except Exception:
+        outcome = SendOutcome("unknown", "transport_exception")
+    return _finish_attempt(db, message_id, attempt_id, outcome)
+
+
+# --- US2: indlæsning af kundesvar fra medlemmernes indbakker ------------------------------
+
+
+def _receipt(db: Session, site: MemberSite, mailbox: str, uidvalidity: int, uid: int, content_hash: str,
+             result: str, reason: str | None = None, message_id: str | None = None,
+             mail_message_id: uuid.UUID | None = None) -> MailboxReceipt:
+    receipt = MailboxReceipt(
+        member_site_id=site.id, mailbox=mailbox, uidvalidity=uidvalidity, uid=uid,
+        internet_message_id=message_id, content_hash=content_hash, result=result,
+        reason_code=reason, mail_message_id=mail_message_id,
+    )
+    db.add(receipt)
+    return receipt
+
+
+def _classify(db: Session, site: MemberSite, mailbox: str, uidvalidity: int, uid: int, raw: bytes | None,
+              size: int) -> MailboxReceipt:
+    """Afgør, hvad én mail er, og gem kvittering (+ evt. historikpost) i den åbne transaktion."""
+    if raw is None:
+        return _receipt(db, site, mailbox, uidvalidity, uid, _hash(f"size:{size}".encode()), "unsupported", "too_large")
+    content_hash = _hash(raw)
+    try:
+        parsed = parse_mail(raw)
+    except Exception:  # defekt MIME/tegnsæt: behandles ikke som et korrekt svar
+        return _receipt(db, site, mailbox, uidvalidity, uid, content_hash, "unsupported", "unparseable")
+    mid = parsed.message_id
+
+    if mid is None:
+        if repo.latest_uidvalidity(db, mailbox) not in (None, uidvalidity):
+            # Efter reset kan en mail uden Message-ID ikke skelnes fra en allerede indlæst.
+            return _receipt(db, site, mailbox, uidvalidity, uid, content_hash, "unmatched", "missing_message_id")
+    else:
+        if repo.outbound_by_message_ids(db, [mid]):
+            return _receipt(db, site, mailbox, uidvalidity, uid, content_hash, "own_notification", None, mid)
+        previous = repo.previous_receipt_for_message_id(db, mailbox, mid)
+        if previous is not None:
+            if previous.content_hash == content_hash:
+                return _receipt(db, site, mailbox, uidvalidity, uid, content_hash, previous.result, "duplicate",
+                                mid, previous.mail_message_id)
+            return _receipt(db, site, mailbox, uidvalidity, uid, content_hash, "conflict", "message_id_changed", mid)
+
+    if parsed.text_body is None:
+        return _receipt(db, site, mailbox, uidvalidity, uid, content_hash, "unsupported", "no_text_part", mid)
+
+    candidates = []
+    for out in repo.outbound_by_message_ids(db, list(parsed.referenced_ids)):
+        ticket = db.get(Ticket, out.ticket_id)
+        candidates.append(matching.TicketCandidate(
+            ticket_id=ticket.id, member_site_id=ticket.member_site_id, reference=ticket.reference,
+            customer_email=ticket_repo.customer_email(db, ticket.id) or "",
+        ))
+    decision = matching.decide(site.id, parsed.from_address, parsed.subject, candidates)
+    if decision.result != "linked":
+        return _receipt(db, site, mailbox, uidvalidity, uid, content_hash, decision.result, decision.reason_code, mid)
+
+    message = MailMessage(
+        ticket_id=decision.ticket_id,
+        kind="customer_reply",
+        direction="inbound",
+        internet_message_id=mid,
+        from_address=parsed.from_address,
+        to_address=mailbox,
+        subject=parsed.subject,
+        text_body=parsed.text_body,
+        raw_mime=raw,
+        content_hash=content_hash,
+        status="received",
+        accepted_at=datetime.now(timezone.utc),
+    )
+    db.add(message)
+    db.flush()
+    return _receipt(db, site, mailbox, uidvalidity, uid, content_hash, "linked", None, mid, message.id)
+
+
+def ingest_fetched_mail(db: Session, site: MemberSite, mailbox: str, uidvalidity: int, uid: int,
+                        raw: bytes | None, size: int = 0) -> MailboxReceipt | None:
+    """Behandl én hentet mail atomisk. Returnerer None, hvis IMAP-identiteten allerede er behandlet."""
+    if repo.receipt_exists(db, mailbox, uidvalidity, uid):
+        return None
+    try:
+        receipt = _classify(db, site, mailbox, uidvalidity, uid, raw, size)
+        db.commit()
+    except IntegrityError:  # en anden proces nåede det først
+        db.rollback()
+        return None
+    log_event(logger, "mail_received", receipt_id=receipt.id, ticket_id=None if receipt.mail_message_id is None
+              else db.get(MailMessage, receipt.mail_message_id).ticket_id, status=receipt.result,
+              reason_code=receipt.reason_code)
+    return receipt
+
+
+def poll_mailbox(session_factory: Callable[[], Session], reader, site_id: uuid.UUID) -> int:
+    """Hent og behandl nye mails fra ét steds indbakke. Fejl isoleres til denne postkasse."""
+    with session_factory() as db:
+        site = db.get(MemberSite, site_id)
+        mailbox = site.mailbox_address
+        known = repo.latest_uidvalidity(db, mailbox)
+        last = repo.last_uid(db, mailbox, known) if known is not None else 0
+    batch = reader.fetch_after(mailbox, known, last)
+    count = 0
+    with session_factory() as db:
+        site = db.get(MemberSite, site_id)
+        for fetched in batch.mails:
+            if ingest_fetched_mail(db, site, mailbox, batch.uidvalidity, fetched.uid, fetched.raw, fetched.size):
+                count += 1
+    return count
