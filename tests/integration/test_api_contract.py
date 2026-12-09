@@ -31,6 +31,8 @@ SCHEMAS = {
         "MessageDraft", "MessageEdit", "Calendar", "CalendarConnection", "CalendarEvent", "Availability",
         # US3
         "CloseTicket", "BookingCreate", "BookingUpdate", "BookingCancel",
+        # US4
+        "HQInquiryList", "HQInquiry", "HQTicketStatus", "HQBooking",
     ]},
 }
 

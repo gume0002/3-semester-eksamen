@@ -3,6 +3,7 @@
 import { el } from "./api.js";
 import { currentSession, login, logout } from "./auth.js";
 import { renderCalendar } from "./calendar.js";
+import { renderHqInquiries, renderHqInquiry } from "./hq-inquiries.js";
 import { renderTicketDetail, renderTicketList } from "./tickets.js";
 
 const main = document.querySelector("main");
@@ -47,7 +48,7 @@ function topbarUser(session) {
   });
   const nav = session.actor.role === "member"
     ? [el("a", { href: "#/tickets" }, "Tickets"), el("a", { href: "#/calendar" }, "Kalender")]
-    : [];
+    : [el("a", { href: "#/hq" }, "Forespørgsler")];
   return el("nav", { class: "usernav" }, ...nav, el("span", {}, role), button);
 }
 
@@ -59,16 +60,15 @@ async function route() {
   document.querySelector(".usernav")?.remove();
   document.querySelector(".topbar").append(topbarUser(session));
 
-  if (session.actor.role !== "member") {
-    main.replaceChildren(
-      el("section", { class: "card" }, el("h1", {}, "Logget ind: Hovedkontoret"),
-        el("p", {}, "Hovedkontorets overblik og dashboard tilføjes i de næste faser.")),
-    );
-    return;
-  }
   const [path, query = ""] = location.hash.replace(/^#/, "").split("?");
   const parts = path.split("/").filter(Boolean);
   try {
+    // Hovedkontoret har kun sit eget overblik; medlemmets skærme findes ikke for HQ (og API'et afviser dem).
+    if (session.actor.role === "head_office") {
+      if (parts[0] === "hq" && parts[1] === "inquiries" && parts[2]) await renderHqInquiry(main, parts[2]);
+      else await renderHqInquiries(main);
+      return;
+    }
     if (parts[0] === "tickets" && parts[1]) stopView = await renderTicketDetail(main, parts[1]);
     else if (parts[0] === "calendar") stopView = await renderCalendar(main, new URLSearchParams(query).get("ticket"));
     else await renderTicketList(main);
@@ -79,7 +79,8 @@ async function route() {
       return;
     }
     main.replaceChildren(el("section", { class: "card" }, el("p", { class: "error" },
-      err.status === 404 ? "Ticketen findes ikke." : `Fejl: ${err.message}`), el("a", { href: "#/tickets" }, "Til tickets")));
+      err.status === 404 ? (session.actor.role === "head_office" ? "Forespørgslen findes ikke." : "Ticketen findes ikke.") : `Fejl: ${err.message}`),
+      el("a", { href: session.actor.role === "head_office" ? "#/hq" : "#/tickets" }, "Til oversigten")));
   }
 }
 

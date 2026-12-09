@@ -107,13 +107,15 @@
 
 **Selvstændig test**: Log ind som HQ og to medlemssteder. HQ kan se status/bookingudfald på begge steder, men ikke mail, tilbud eller kalenderdata. Hvert medlem kan kun hente egne sager. Konverteringsvisning afventer G-HQ-DASHBOARD.
 
-- [ ] T043 [US4] Skriv negative API-/browsertests for HQ- og medlemsdataadskillelse i tests/integration/test_hq_access.py og tests/browser/test_role_boundaries.py; accept: mail-/tilbudsindhold og kalender er utilgængeligt for HQ, og anden medlems data kan ikke hentes ved ændret URL eller ID (FR-017–020, SC-003–004, KR-002, Constitution IV).
-- [ ] T044 [US4] Opret separate, dataminimerede HQ-response-skemaer og queries i backend/app/api/schemas/hq.py, backend/app/services/hq.py og backend/app/data/repositories/hq.py; accept: felter omfatter forespørgsel, status pr. sted og bookingudfald, men aldrig mailtekst, tilbud, rå MIME, kontaktfelter eller kalender (FR-019–020, SC-003–004).
-- [ ] T045 [US4] Implementér paginerede HQ-forespørgsels- og detaljeendpoints i backend/app/api/hq.py; accept: kun HQ-session får adgang, opgørelser er på inquiry-niveau, og output følger HQInquiryList/HQInquiry i contracts/openapi.json (FR-019–020, SC-003–004).
-- [ ] T046 [US4] Byg HQ-overblik over forespørgsler, status pr. sted og bookingudfald i frontend/js/hq-inquiries.js, frontend/index.html og frontend/css/; accept: brugerfladen viser ikke tilbud, korrespondance eller kalender, heller ikke ved direkte API-kald (FR-019–020, SC-003–004).
-- [ ] T047 [US4] Gennemfør manuel rollegennemgang med HQ, Esbjerg og et andet fiktivt medlemssted og dokumentér forventet/faktisk adgang i docs/validation/role-access.md; accept: negative opslag og tilladte visninger er dokumenteret uden persondata (FR-018–020, KR-001–002, Constitution IV).
+- [X] T043 [US4] Skriv negative API-/browsertests for HQ- og medlemsdataadskillelse i tests/integration/test_hq_access.py og tests/browser/test_role_boundaries.py; accept: mail-/tilbudsindhold og kalender er utilgængeligt for HQ, og anden medlems data kan ikke hentes ved ændret URL eller ID (FR-017–020, SC-003–004, KR-002, Constitution IV).
+- [X] T044 [US4] Opret separate, dataminimerede HQ-response-skemaer og queries i backend/app/api/schemas/hq.py, backend/app/services/hq.py og backend/app/data/repositories/hq.py; accept: felter omfatter forespørgsel, status pr. sted og bookingudfald, men aldrig mailtekst, tilbud, rå MIME, kontaktfelter eller kalender (FR-019–020, SC-003–004).
+- [X] T045 [US4] Implementér paginerede HQ-forespørgsels- og detaljeendpoints i backend/app/api/hq.py; accept: kun HQ-session får adgang, opgørelser er på inquiry-niveau, og output følger HQInquiryList/HQInquiry i contracts/openapi.json (FR-019–020, SC-003–004).
+- [X] T046 [US4] Byg HQ-overblik over forespørgsler, status pr. sted og bookingudfald i frontend/js/hq-inquiries.js, frontend/index.html og frontend/css/; accept: brugerfladen viser ikke tilbud, korrespondance eller kalender, heller ikke ved direkte API-kald (FR-019–020, SC-003–004).
+- [X] T047 [US4] Gennemfør manuel rollegennemgang med HQ, Esbjerg og et andet fiktivt medlemssted og dokumentér forventet/faktisk adgang i docs/validation/role-access.md; accept: negative opslag og tilladte visninger er dokumenteret uden persondata (FR-018–020, KR-001–002, Constitution IV).
 
 **Checkpoint**: HQ kan følge den fælles sag uden at få indblik i medlemsstedernes dialog eller kalender.
+
+*Status 2026-12-09: nået. Bevis: [docs/validation/role-access.md](../../docs/validation/role-access.md).*
 
 ## Fase 7: User Story 5 – Hovedkontoret analyserer efterspørgsel og konvertering (P2)
 

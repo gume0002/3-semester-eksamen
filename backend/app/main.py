@@ -14,6 +14,7 @@ from app.api import (
     auth,
     errors,
     health,
+    hq,
     member_bookings,
     member_calendar,
     member_messages,
@@ -44,6 +45,7 @@ def create_app() -> FastAPI:
     app.include_router(member_messages.router)
     app.include_router(member_calendar.router)
     app.include_router(member_bookings.router)
+    app.include_router(hq.router)
     app.include_router(health.router)
     return app
 
