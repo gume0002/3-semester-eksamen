@@ -14,7 +14,7 @@ Hovedkontoret skal ikke længere afklare og videresende forespørgsler manuelt.
 | Kundeformular → forespørgsel → én ticket pr. valgt sted → formularmail (US1) | ✅ Implementeret og testet |
 | Login, sessioner og rollekontrol i backend | ✅ Implementeret og testet |
 | Medlemmets ticketoversigt, maildialog med kunden og kalender med fiktiv demokilde (US2) | ✅ Implementeret og testet |
-| Booking, lukning og aflysning (US3) | ⏳ Ikke implementeret |
+| Booking, lukning og aflysning (US3) | ✅ Implementeret og testet |
 | Hovedkontorets overblik (US4) | ⏳ Ikke implementeret |
 | Dashboard, konvertering og CSV til Tableau (US5) | ⏳ Ikke implementeret |
 | Sletning/anonymisering efter opbevaringsperiode | ⛔ Afventer Danhostels godkendte periode |
@@ -73,6 +73,8 @@ Første build tager et par minutter. `--wait` venter, til alle tjenester er sund
 
 Alle testpostkasser står i [infra/greenmail/mailboxes.txt](infra/greenmail/mailboxes.txt).
 Fra ticketen kan du også åbne **kalenderen** og forbinde en tydeligt markeret, fiktiv demokalender.
+Under **Udfald** registrerer du en booking (efter at den er registreret i stedets officielle bookingsystem). Kunden
+får en bekræftelse, og de andre steders tickets på samme forespørgsel lukkes automatisk.
 
 ### 5. Stop og nulstil
 

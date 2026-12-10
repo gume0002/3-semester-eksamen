@@ -95,3 +95,11 @@ section.card + section.card { margin-top: 1rem; }
   dl.fields { grid-template-columns: 1fr; }
   table.tickets { display: block; overflow-x: auto; }
 }
+
+/* --- US3: udfald --- */
+.outcome-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.outcome-form { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; }
+.outcome-form h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+label.check { display: flex; gap: 0.5rem; align-items: flex-start; }
+label.check input { width: auto; margin-top: 0.2rem; }
+button.danger { background: var(--error); }

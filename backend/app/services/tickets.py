@@ -11,7 +11,8 @@ from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
-from app.data.models import Inquiry, Ticket
+from app.data.models import Booking, Inquiry, Ticket
+from app.data.repositories import bookings as booking_repo
 from app.data.repositories import mail as mail_repo
 from app.data.repositories import tickets as repo
 from app.services.errors import NotFound
@@ -49,3 +50,7 @@ def list_own_messages(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID, pag
     items, total = mail_repo.list_for_ticket(db, ticket_id, page_size, (page - 1) * page_size)
     return Page(items, page, page_size, total)
 
+
+
+def booking_for(db: Session, ticket_id: uuid.UUID) -> Booking | None:
+    return booking_repo.get_for_ticket(db, ticket_id)

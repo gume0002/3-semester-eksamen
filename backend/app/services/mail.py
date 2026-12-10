@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.data.models import (
+    Booking,
     FormSubmission,
     Inquiry,
     MailboxReceipt,
@@ -27,6 +28,7 @@ from app.data.models import (
 )
 from app.data.repositories import mail as repo
 from app.data.repositories import tickets as ticket_repo
+from app.data.repositories.bookings import confirmation_for as booking_repo_confirmation
 from app.integrations.mail import OutgoingMail, SendOutcome, build_mime, new_message_id, parse_mail
 from app.services import mail_matching as matching
 from app.services.errors import Conflict, NotFound, ValidationFailed
@@ -134,6 +136,10 @@ def send_pending_system_mails(session_factory: Callable[[], Session], send: Tran
         messages = repo.claim_pending_system_mails(db, limit)
         claimed: list[tuple] = []
         for message in messages:
+            if _confirmation_is_stale(db, message):
+                # Kontrol før første afsendelse: aflyst/ændret booking → kendt forældet, sendes ikke.
+                message.status, message.error_code = "failed", "stale_booking"
+                continue
             message.status = "sending"
             attempt = SendAttempt(mail_message_id=message.id, content_hash=message.content_hash)
             db.add(attempt)
@@ -271,6 +277,11 @@ def claim_manual_send(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID, mes
         raise NotFound("Beskeden findes ikke", code="message_not_found")
     if message.direction != "outbound":
         raise Conflict("Modtagne mails kan ikke sendes", code="message_not_sendable")
+    if message.error_code == "stale_booking" or _confirmation_is_stale(db, message):
+        if message.status in ("pending", "failed"):
+            message.status, message.error_code = "failed", "stale_booking"
+            db.commit()
+        raise Conflict("Bekræftelsen vedrører en ændret eller aflyst booking", code="stale_booking")
     allowed = ("draft", "failed") if message.kind in MEMBER_KINDS else ("failed",)
     if message.status not in allowed:
         # sending/unknown/sent/pending: ingen blind gensendelse.
@@ -423,3 +434,64 @@ def poll_mailbox(session_factory: Callable[[], Session], reader, site_id: uuid.U
             if ingest_fetched_mail(db, site, mailbox, batch.uidvalidity, fetched.uid, fetched.raw, fetched.size):
                 count += 1
     return count
+
+
+# --- US3: bookingbekræftelse ----------------------------------------------------------------
+
+
+def booking_confirmation_text(ticket: Ticket, booking, site: MemberSite, inquiry: Inquiry) -> tuple[str, str]:
+    subject = f"[{ticket.reference}] Bookingbekræftelse – {site.name}"
+    nights = (booking.departure - booking.arrival).days
+    body = "\n".join([
+        f"Kære {inquiry.leader_name}",
+        "",
+        f"Vi bekræfter hermed jeres gruppebooking hos {site.name}.",
+        "",
+        f"Ticket: {ticket.reference}",
+        f"Gruppe: {inquiry.group_name}",
+        f"Ankomst: {booking.arrival.isoformat()}",
+        f"Afrejse: {booking.departure.isoformat()} ({nights} {'nat' if nights == 1 else 'nætter'})",
+        f"Antal personer: {inquiry.people}",
+        "",
+        "Bookingen er registreret i vores bookingsystem. Svar på denne mail, hvis noget skal ændres.",
+        "",
+        f"Venlig hilsen\n{site.name}",
+    ]) + "\n"
+    return subject, body
+
+
+def create_booking_confirmation(db: Session, ticket: Ticket, booking) -> MailMessage:
+    """Én afventende, uforanderlig bekræftelse i samme transaktion som bookingen. Sendes af workeren."""
+    site = db.get(MemberSite, ticket.member_site_id)
+    inquiry = db.get(Inquiry, ticket.inquiry_id)
+    customer = ticket_repo.customer_email(db, ticket.id)
+    subject, body = booking_confirmation_text(ticket, booking, site, inquiry)
+    previous = repo.latest_inbound(db, ticket.id)
+    in_reply_to = previous.internet_message_id if previous else None
+    message_id = new_message_id(get_settings().message_id_domain)
+    raw = build_mime(OutgoingMail(from_address=site.mailbox_address, to_address=customer, subject=subject,
+                                  text_body=body, in_reply_to=in_reply_to, references=in_reply_to), message_id)
+    message = MailMessage(
+        ticket_id=ticket.id, booking_id=booking.id, booking_arrival=booking.arrival,
+        booking_departure=booking.departure, kind="booking_confirmation", direction="outbound",
+        internet_message_id=message_id, from_address=site.mailbox_address, to_address=customer,
+        subject=subject, text_body=body, raw_mime=raw, content_hash=_hash(raw), status="pending",
+    )
+    db.add(message)
+    return message
+
+
+def _confirmation_is_stale(db: Session, message: MailMessage) -> bool:
+    """Bekræftelsen gælder kun, hvis bookingen stadig er aktiv med de samme datoer."""
+    if message.kind != "booking_confirmation":
+        return False
+    booking = db.get(Booking, message.booking_id)
+    return (booking is None or booking.status != "confirmed"
+            or (booking.arrival, booking.departure) != (message.booking_arrival, message.booking_departure))
+
+
+def mark_confirmation_stale_if_unsent(db: Session, booking_id: uuid.UUID) -> None:
+    """Ved datoændring/aflysning: en endnu ikke sendt bekræftelse må ikke sendes med forældede oplysninger."""
+    message = booking_repo_confirmation(db, booking_id)
+    if message is not None and message.status in ("pending", "failed"):
+        message.status, message.error_code = "failed", "stale_booking"

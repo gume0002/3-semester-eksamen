@@ -99,10 +99,11 @@ Snapshot gyldigt i fem minutter er en teknisk demoværdi. Genhentning sker ved t
 
 Noterne beskriver, hvordan den faktiske implementering forholder sig til den planlagte model. De ændrer ingen godkendte beslutninger.
 
-- `MailMessage` og `SendAttempt` er oprettet i US1 (migration `0001`), fordi formularmailen skal gemmes sammen med ticketen (T022). `MailboxReceipt` og `DemoCalendarConnection` er oprettet i US2 (migration `0002`). `Booking` er endnu ikke oprettet (US3).
+- `MailMessage` og `SendAttempt` er oprettet i US1 (migration `0001`), fordi formularmailen skal gemmes sammen med ticketen (T022). `MailboxReceipt` og `DemoCalendarConnection` er oprettet i US2 (migration `0002`). `Booking` er oprettet i US3 (migration `0003`).
 - Indgående kundesvar har mailtypen `customer_reply`, da tabellen ovenfor ikke nævner en type for indgående mails.
 - `Session.csrf_token_hash` gemmes, men kontrollen sker ved at genberegne tokenet med HMAC ud fra sessionscookien og serverhemmeligheden, som beskrevet under `Session`.
 - Ticketreferencen dannes af databasen som `DH-` + seks cifre fra en sekvens.
 - `MailboxReceipt` har desuden `reason_code` (fx `sender_mismatch`, `ambiguous_reference`, `too_large`, `duplicate`) som den tekniske årsagskode, mailkontrakten beskriver. Checkpointet pr. postkasse er højeste behandlede UID for den aktuelle UIDVALIDITY; der er ingen separat checkpointtabel.
 - API'et viser indgående kundesvar (`customer_reply`) som `kind: "dialogue"` med `direction: "incoming"`, fordi kontraktens `Message.kind` ikke har en særskilt type for indgående mails. Intern `outbound/inbound` vises som `outgoing/incoming`.
 - `DemoCalendarConnection.snapshot` (JSONB) indeholder dækningsperiode, frie senge pr. nat og fiktive begivenheder. `source_error` markerer en mislykket genhentning; det gamle snapshot præsenteres da ikke som friskt.
+- `Booking` refererer til `tickets(id, inquiry_id, member_site_id)` med en sammensat fremmednøgle, så ticket, forespørgsel og sted altid stemmer sammen. `MailMessage` har `booking_arrival`/`booking_departure` som bekræftelsens datosnapshot; en unik delindeks sikrer højst én `booking_confirmation` pr. ticket.

@@ -178,3 +178,36 @@ class Calendar(StrictModel):
     connection: CalendarConnection
     events: list[CalendarEvent]
     availability: list[Availability]
+
+
+# --- US3: udfald ---------------------------------------------------------------------------
+
+
+class CloseTicket(StrictModel):
+    expected_version: int = Field(ge=1)
+    reason: Literal["no_booking", "declined", "customer_withdrew"]
+
+
+class BookingCreate(StrictModel):
+    """Registrér en booking, der ALLEREDE er bekræftet i stedets officielle bookingsystem."""
+
+    arrival: date
+    departure: date
+    official_registration_confirmed: Literal[True]
+    expected_version: int = Field(ge=1)
+
+
+class BookingUpdate(StrictModel):
+    """Afspejl en datoændring, der allerede er registreret i det officielle bookingsystem."""
+
+    arrival: date
+    departure: date
+    official_registration_confirmed: Literal[True]
+    expected_version: int = Field(ge=1)
+
+
+class BookingCancel(StrictModel):
+    """Afspejl en aflysning, der allerede er registreret i det officielle bookingsystem."""
+
+    official_registration_confirmed: Literal[True]
+    expected_version: int = Field(ge=1)

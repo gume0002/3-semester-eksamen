@@ -29,6 +29,8 @@ SCHEMAS = {
     **{name: name for name in [
         "TicketList", "TicketSummary", "TicketDetail", "MemberInquiry", "Booking", "MessageList", "Message",
         "MessageDraft", "MessageEdit", "Calendar", "CalendarConnection", "CalendarEvent", "Availability",
+        # US3
+        "CloseTicket", "BookingCreate", "BookingUpdate", "BookingCancel",
     ]},
 }
 

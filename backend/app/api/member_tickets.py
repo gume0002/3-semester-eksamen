@@ -12,8 +12,17 @@ from fastapi import APIRouter, Query
 
 from app.api.dependencies import DbSession, MemberActor
 from app.api.schemas.common import ErrorOut
-from app.api.schemas.member import MemberInquiry, Message, MessageList, TicketDetail, TicketList, TicketSummary
+from app.api.schemas.member import (
+    Booking,
+    MemberInquiry,
+    Message,
+    MessageList,
+    TicketDetail,
+    TicketList,
+    TicketSummary,
+)
 from app.data.models import MailMessage
+from app.services import bookings as booking_service
 from app.services import tickets as ticket_service
 
 router = APIRouter(prefix="/api/member/tickets", tags=["member"])
@@ -25,6 +34,27 @@ Page = Annotated[int, Query(ge=1)]
 PageSize = Annotated[int, Query(ge=1, le=100)]
 
 INQUIRY_FIELDS = [f for f in MemberInquiry.model_fields if f not in ("id",)]
+
+
+def booking_out(result: booking_service.BookingResult) -> Booking:
+    b = result.booking
+    return Booking(
+        id=b.id, ticket_id=b.ticket_id, inquiry_id=b.inquiry_id, member_site_id=b.member_site_id,
+        arrival=b.arrival, departure=b.departure, status=b.status, confirmed_at=b.confirmed_at,
+        cancelled_at=b.cancelled_at, ticket_version=result.ticket.version,
+        confirmation_mail_status=result.confirmation.status if result.confirmation else "pending",
+    )
+
+
+def ticket_detail(db, site_id, ticket_id) -> TicketDetail:
+    v = ticket_service.get_own(db, site_id, ticket_id)
+    inquiry = MemberInquiry(id=v.inquiry.id, **{f: getattr(v.inquiry, f) for f in INQUIRY_FIELDS})
+    booking = ticket_service.booking_for(db, v.ticket.id)
+    return TicketDetail(
+        id=v.ticket.id, reference=v.ticket.reference, state=v.ticket.state, version=v.ticket.version,
+        inquiry=inquiry, source_mail_status=v.source_mail_status,
+        booking=booking_out(booking_service.booking_view(db, booking)) if booking else None,
+    )
 
 
 def message_out(m: MailMessage) -> Message:
@@ -73,12 +103,7 @@ def list_own_tickets(
 @router.get("/{ticket_id}", response_model=TicketDetail, responses={**ERRORS, **NOT_FOUND},
             summary="Egen ticket med validerede formularoplysninger")
 def get_own_ticket(ticket_id: uuid.UUID, actor: MemberActor, db: DbSession) -> TicketDetail:
-    v = ticket_service.get_own(db, actor.member_site_id, ticket_id)
-    inquiry = MemberInquiry(id=v.inquiry.id, **{f: getattr(v.inquiry, f) for f in INQUIRY_FIELDS})
-    return TicketDetail(
-        id=v.ticket.id, reference=v.ticket.reference, state=v.ticket.state, version=v.ticket.version,
-        inquiry=inquiry, source_mail_status=v.source_mail_status, booking=None,  # booking: US3
-    )
+    return ticket_detail(db, actor.member_site_id, ticket_id)
 
 
 @router.get("/{ticket_id}/messages", response_model=MessageList, responses={**ERRORS, **NOT_FOUND},

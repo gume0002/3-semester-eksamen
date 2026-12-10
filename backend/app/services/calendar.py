@@ -20,6 +20,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy.orm import Session
 
 from app.data.models import DemoCalendarConnection
+from app.data.repositories import bookings as booking_repo
 from app.data.repositories import tickets as ticket_repo
 from app.integrations.demo_calendar import CalendarSourceError
 from app.services import tickets as ticket_service
@@ -169,7 +170,11 @@ def get_calendar(
             events.append(CalendarEvent(f"alt-{ticket.id}", "alternative_period",
                                         f"{ticket.reference}: alternativ periode, {inquiry.people} pers.",
                                         alt_a, alt_d, False))
-    # Egne registrerede gruppebookinger (source "own_booking") kommer med US3.
+    # Egne registrerede gruppebookinger. Aflyste vises ikke. De er ikke en komplet kopi af stedets
+    # officielle bookinger og trækkes derfor ikke fra demokildens frie senge.
+    for booking, ticket in booking_repo.confirmed_for_site(db, site_id, start, end):
+        events.append(CalendarEvent(f"booking-{booking.id}", "own_booking", f"{ticket.reference}: booket gruppe",
+                                    booking.arrival, booking.departure, False))
 
     if connection is not None and connection.connected and connection.snapshot:
         for e in connection.snapshot.get("events", []):
