@@ -100,7 +100,7 @@ async function route() {
       return;
     }
     main.replaceChildren(el("section", { class: "card" }, el("p", { class: "error" },
-      err.status === 404 ? (session.actor.role === "head_office" ? "Forespørgslen findes ikke." : "Ticketen findes ikke.") : `Fejl: ${err.message}`),
+      err.status === 404 ? (session.actor.role === "head_office" ? "Forespørgslen findes ikke." : "Gruppeforespørgslen findes ikke.") : `Fejl: ${err.message}`),
       el("a", { href: session.actor.role === "head_office" ? "#/hq" : "#/tickets" }, "Til oversigten")));
   }
 }

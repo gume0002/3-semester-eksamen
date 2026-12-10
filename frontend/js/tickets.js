@@ -166,10 +166,10 @@ export async function renderTicketList(main, { page = 1, state = "" } = {}, sess
         { class: "tickets" },
         el("thead", {}, el("tr", {},
           el("th", { class: "pick" }, el("span", { class: "visually-hidden" }, "Vis i kalender")),
-          ...["Ticket", "Gruppe", "Pers.", "Ophold", "Status"].map((h) => el("th", {}, h)))),
+          ...["Nr.", "Gruppe", "Pers.", "Ophold", "Status"].map((h) => el("th", {}, h)))),
         el("tbody", {}, ...rows),
       )
-    : el("p", { class: "hint" }, "Ingen tickets endnu.");
+    : el("p", { class: "hint" }, "Ingen gruppeforespørgsler endnu.");
 
   const pages = Math.max(1, Math.ceil(data.total / data.page_size));
   const prev = el("button", { type: "button", class: "secondary" }, "Forrige");
@@ -179,10 +179,10 @@ export async function renderTicketList(main, { page = 1, state = "" } = {}, sess
   prev.addEventListener("click", () => window.dispatchEvent(new CustomEvent("tickets:page", { detail: { page: data.page - 1, state } })));
   next.addEventListener("click", () => window.dispatchEvent(new CustomEvent("tickets:page", { detail: { page: data.page + 1, state } })));
 
-  const hint = el("p", { class: "hint" }, "Vælg en eller flere tickets for at se deres perioder i kalenderen.");
+  const hint = el("p", { class: "hint" }, "Vælg en eller flere gruppeforespørgsler for at se deres perioder i kalenderen.");
   const calendarEl = el("div", { class: "calendar compact" });
   const legend = el("p", { class: "legend" },
-    el("span", { class: "legend-item" }, el("span", { class: "swatch striped" }), "Valgt ticket (lys = alternativ periode)"),
+    el("span", { class: "legend-item" }, el("span", { class: "swatch striped" }), "Valgt forespørgsel (lys = alternativ periode)"),
     el("span", { class: "legend-item" }, el("span", { class: "swatch", "data-source": "own_booking" }), "Egen booking"),
     el("span", { class: "legend-item" }, el("span", { class: "swatch", "data-source": "demo_calendar" }), "Fiktiv demodata"),
   );
@@ -311,7 +311,7 @@ export async function renderTicketDetail(main, ticketId, session = null) {
       el(
         "div",
         { class: "toolbar" },
-        el("h1", {}, `Ticket ${t.reference}`),
+        el("h1", {}, `Gruppeforespørgsel ${t.reference}`),
         statusBadge(t),
       ),
       el("div", { class: "ticket-actions" }, offerButton, writeButton),
@@ -335,9 +335,9 @@ const CLOSE_REASONS = {
   customer_withdrew: "Kunden har trukket forespørgslen tilbage",
 };
 const OUTCOME_ERRORS = {
-  version_conflict: "Ticketen er ændret i mellemtiden. Siden er genindlæst – prøv igen.",
-  booking_exists: "Forespørgslen er allerede booket hos et andet sted eller på en anden ticket.",
-  ticket_not_open: "Ticketen er ikke længere åben.",
+  version_conflict: "Gruppeforespørgslen er ændret i mellemtiden. Siden er genindlæst – prøv igen.",
+  booking_exists: "Forespørgslen er allerede booket hos et andet sted.",
+  ticket_not_open: "Gruppeforespørgslen er ikke længere åben.",
   booking_cancelled: "Bookingen er aflyst og kan ikke ændres.",
   stay_requires_night: "Afrejse skal være efter ankomst.",
 };
@@ -402,7 +402,7 @@ function renderOutcome(t) {
             body: { arrival: d.get("arrival"), departure: d.get("departure"), official_registration_confirmed: true, expected_version: t.version },
           }), "secondary"),
           actionForm("Aflys booking", [
-            el("p", { class: "hint" }, "Søstertickets genåbnes ikke, og forespørgslen tæller fortsat som booket."),
+            el("p", { class: "hint" }, "De andre steders forespørgsler genåbnes ikke, og forespørgslen tæller fortsat som booket."),
             officialCheckbox(),
           ], "Registrér aflysning", (d) => api(`/api/member/bookings/${b.id}/cancel`, {
             method: "POST", body: { official_registration_confirmed: true, expected_version: t.version },
@@ -421,7 +421,7 @@ function renderOutcome(t) {
   section.append(
     el("p", { class: "hint" },
       "Et tilbud eller kundens accept registrerer ikke en booking. Registrér først bookingen i jeres officielle bookingsystem. " +
-      "Når I registrerer den her, får kunden en bekræftelse, og de andre steders tickets på forespørgslen lukkes."),
+      "Når I registrerer den her, får kunden en bekræftelse, og forespørgslen lukkes hos de andre steder, kunden har skrevet til."),
     el("div", { class: "outcome-grid" },
       actionForm("Registrér booking", [
         el("label", {}, "Ankomst", dateInput("arrival", q.arrival)),

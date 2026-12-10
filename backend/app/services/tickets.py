@@ -43,7 +43,7 @@ def list_own(db: Session, site_id: uuid.UUID, state: str | None, page: int, page
 def get_own(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID) -> TicketView:
     row = repo.get_for_site(db, site_id, ticket_id)
     if row is None:
-        raise NotFound("Ticketen findes ikke", code="ticket_not_found")
+        raise NotFound("Gruppeforespørgslen findes ikke", code="ticket_not_found")
     return TicketView(*row)
 
 

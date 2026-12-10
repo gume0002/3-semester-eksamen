@@ -86,7 +86,7 @@ export async function renderCalendar(main, ticketId) {
 
   function showAvailability(items) {
     if (!ticketId) {
-      availability.replaceChildren(el("p", { class: "hint" }, "Åbn kalenderen fra en ticket for at se kapacitetsvurdering."));
+      availability.replaceChildren(el("p", { class: "hint" }, "Åbn kalenderen fra en gruppeforespørgsel for at se kapacitetsvurderingen."));
       return;
     }
     availability.replaceChildren(
@@ -135,7 +135,7 @@ export async function renderCalendar(main, ticketId) {
   });
 
   main.replaceChildren(
-    ticketId ? el("p", {}, el("a", { href: `#/tickets/${ticketId}` }, "← Tilbage til ticket")) : "",
+    ticketId ? el("p", {}, el("a", { href: `#/tickets/${ticketId}` }, "← Tilbage til gruppeforespørgslen")) : "",
     el(
       "section",
       { class: "card" },

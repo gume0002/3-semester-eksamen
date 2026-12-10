@@ -51,7 +51,7 @@ def test_medlem_aabner_ticket_og_sender_tilbud(page, ticket):
     page.on("dialog", lambda d: (dialogs.append(d.message), d.dismiss()))
     login(page)
     page.get_by_role("link", name=ticket.reference).click()
-    page.get_by_role("heading", name=f"Ticket {ticket.reference}").wait_for()
+    page.get_by_role("heading", name=f"Gruppeforespørgsel {ticket.reference}").wait_for()
     # Kundens tekst vises som tekst, ikke som HTML.
     page.get_by_text("Fiktiv Skole <script>alert(1)</script>").first.wait_for()
 
@@ -81,7 +81,7 @@ def test_medlem_ser_tydeligt_fiktiv_demokalender(page, ticket):
 def test_andet_medlem_kan_ikke_aabne_ticketen(page, ticket, site_ids):
     login(page, "aalborg@danhostel.dk")
     page.goto(f"/#/tickets/{ticket.id}")
-    page.get_by_text("Ticketen findes ikke.").wait_for()
+    page.get_by_text("Gruppeforespørgslen findes ikke.").wait_for()
 
 
 def test_standardtilbud_sendes_med_et_klik(page, ticket, db):
