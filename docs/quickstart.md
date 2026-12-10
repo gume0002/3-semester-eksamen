@@ -1,8 +1,8 @@
 # Kør projektet lokalt
 
-**Status:** Fase 1–5 er implementeret: kundeformular → tickets → formularmails (US1), medlemmets
-ticketoversigt, maildialog og kalender med fiktiv demokilde (US2) samt booking, lukning og aflysning (US3).
-Hovedkontorets overblik og dashboard kommer i de næste faser.
+**Status:** Fase 1–6 er implementeret: kundeformular → tickets → formularmails (US1), medlemmets
+ticketoversigt, maildialog og kalender med fiktiv demokilde (US2), booking, lukning og aflysning (US3) samt
+hovedkontorets overblik over forespørgsler og udfald (US4). Dashboard og Tableau-eksport kommer i US5.
 Alle data er fiktive.
 
 ## Forudsætninger

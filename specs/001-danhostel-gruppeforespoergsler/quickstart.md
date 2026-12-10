@@ -1,6 +1,6 @@
 # Planlagt køre- og valideringsvejledning
 
-**Status 2026-12-09:** Acceptvejledning for implementeringen. Fase 1–5 (Setup, Foundational, US1–US3) er implementeret; den faktiske kørevejledning findes i [docs/quickstart.md](../../docs/quickstart.md) og testbeviset i [docs/validation/fase-1-3-us1.md](../../docs/validation/fase-1-3-us1.md) [docs/validation/member-mail-calendar.md](../../docs/validation/member-mail-calendar.md) og [docs/validation/booking-flow.md](../../docs/validation/booking-flow.md). Trin for US4–US5 nedenfor er stadig mål, ikke afviklede resultater.
+**Status 2026-12-09:** Acceptvejledning for implementeringen. Fase 1–6 (Setup, Foundational, US1–US4) er implementeret; den faktiske kørevejledning findes i [docs/quickstart.md](../../docs/quickstart.md) og testbeviset i [docs/validation/fase-1-3-us1.md](../../docs/validation/fase-1-3-us1.md) [docs/validation/member-mail-calendar.md](../../docs/validation/member-mail-calendar.md) [docs/validation/booking-flow.md](../../docs/validation/booking-flow.md) og [docs/validation/role-access.md](../../docs/validation/role-access.md). Trin for US5 nedenfor er stadig mål, ikke afviklede resultater.
 
 ## Forudsætninger og opsætning
 

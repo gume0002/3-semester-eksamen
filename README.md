@@ -15,7 +15,7 @@ Hovedkontoret skal ikke længere afklare og videresende forespørgsler manuelt.
 | Login, sessioner og rollekontrol i backend | ✅ Implementeret og testet |
 | Medlemmets ticketoversigt, maildialog med kunden og kalender med fiktiv demokilde (US2) | ✅ Implementeret og testet |
 | Booking, lukning og aflysning (US3) | ✅ Implementeret og testet |
-| Hovedkontorets overblik (US4) | ⏳ Ikke implementeret |
+| Hovedkontorets overblik (US4) | ✅ Implementeret og testet |
 | Dashboard, konvertering og CSV til Tableau (US5) | ⏳ Ikke implementeret |
 | Sletning/anonymisering efter opbevaringsperiode | ⛔ Afventer Danhostels godkendte periode |
 
@@ -61,7 +61,7 @@ Første build tager et par minutter. `--wait` venter, til alle tjenester er sund
 **Demo-login** (adgangskode `1234`):
 
 - Medlemssted: `esbjerg@danhostel.dk` (eller `københavn@danhostel.dk`, `odense@danhostel.dk`, …)
-- Hovedkontor: `hovedkontor@danhostel.dk`
+- Hovedkontor: `hovedkontor@danhostel.dk` (overblik over forespørgsler, status pr. sted og bookingudfald – ingen mails, tilbud eller kalender)
 
 **Prøv mailforløbet:**
 
