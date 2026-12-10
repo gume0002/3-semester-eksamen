@@ -59,7 +59,7 @@ function topbarUser(session) {
     showLogin();
   });
   const nav = session.actor.role === "member"
-    ? [el("a", { href: "#/tickets" }, "Tickets"), el("a", { href: "#/calendar" }, "Kalender")]
+    ? [el("a", { href: "#/tickets" }, "Gruppeforespørgsler"), el("a", { href: "#/calendar" }, "Kalender")]
     : [el("a", { href: "#/hq" }, "Forespørgsler"), el("a", { href: "#/hq/dashboard" }, "Dashboard")];
   // Markér den aktive side i menuen.
   const fallback = session.actor.role === "member" ? "#/tickets" : "#/hq";
