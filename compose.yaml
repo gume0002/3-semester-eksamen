@@ -94,8 +94,10 @@ services:
     image: nginx:1.30.8-alpine
     restart: unless-stopped
     volumes:
-      - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra/nginx/templates:/etc/nginx/templates:ro
       - ./frontend:/usr/share/nginx/html:ro
+    environment:
+      LOGIN_RATE_PER_MINUTE: ${LOGIN_RATE_PER_MINUTE:-10}
     ports:
       - "127.0.0.1:${WEB_PORT:-8080}:80"
     depends_on:

@@ -1,7 +1,8 @@
 # Danhostel – gruppeforespørgsler
 
-Eksamensprojekt (IT-arkitektur, 3. semester). Et internt ticket management-system, hvor en kunde udfylder
-én formular, vælger 1–3 Danhostels, og hvert valgt sted automatisk får sin egen sag (ticket) og en mail.
+Eksamensprojekt (IT-arkitektur, 3. semester). Et internt system til gruppeforespørgsler, hvor en kunde udfylder
+én formular, vælger 1–3 Danhostels, og hvert valgt sted automatisk får sin egen sag og en mail.
+Internt (i koden, API'et og dokumentationen) kaldes stedets sag en *ticket*; brugerne ser den som en *gruppeforespørgsel*.
 Hovedkontoret skal ikke længere afklare og videresende forespørgsler manuelt.
 
 > **Demo med fiktive data.** Login, mail og kalender er simuleret lokalt. Der er ingen forbindelse til
@@ -13,10 +14,10 @@ Hovedkontoret skal ikke længere afklare og videresende forespørgsler manuelt.
 |---|---|
 | Kundeformular → forespørgsel → én ticket pr. valgt sted → formularmail (US1) | ✅ Implementeret og testet |
 | Login, sessioner og rollekontrol i backend | ✅ Implementeret og testet |
-| Medlemmets ticketoversigt, maildialog og kalender (US2) | ⏳ Ikke implementeret |
-| Booking, lukning og aflysning (US3) | ⏳ Ikke implementeret |
-| Hovedkontorets overblik (US4) | ⏳ Ikke implementeret |
-| Dashboard, konvertering og CSV til Tableau (US5) | ⏳ Ikke implementeret |
+| Medlemmets ticketoversigt, maildialog med kunden og kalender med fiktiv demokilde (US2) | ✅ Implementeret og testet |
+| Booking, lukning og aflysning (US3) | ✅ Implementeret og testet |
+| Hovedkontorets overblik (US4) | ✅ Implementeret og testet |
+| Dashboard, konvertering og CSV til Tableau (US5) | ✅ Implementeret og testet (Tableau-kontrollen udføres af gruppen) |
 | Sletning/anonymisering efter opbevaringsperiode | ⛔ Afventer Danhostels godkendte periode |
 
 Den fulde opgaveliste og status findes i [tasks.md](specs/001-danhostel-gruppeforespoergsler/tasks.md).
@@ -49,6 +50,8 @@ docker compose run --rm api python -m app.demo seed
 
 Første build tager et par minutter. `--wait` venter, til alle tjenester er sunde. Databasen migreres automatisk.
 `seed` indlæser 50 fiktive vandrerhjem og deres konti. Den kan køres igen uden at overskrive noget.
+Til dashboardet kan du desuden indlæse analysens kontrolfixture (seks fiktive sager i marts 2026):
+`docker compose run --rm api python -m app.demo seed --profile analytics`.
 
 ### 4. Prøv systemet
 
@@ -61,11 +64,21 @@ Første build tager et par minutter. `--wait` venter, til alle tjenester er sund
 **Demo-login** (adgangskode `1234`):
 
 - Medlemssted: `esbjerg@danhostel.dk` (eller `københavn@danhostel.dk`, `odense@danhostel.dk`, …)
-- Hovedkontor: `hovedkontor@danhostel.dk`
+- Hovedkontor: `hovedkontor@danhostel.dk` (overblik over forespørgsler, status pr. sted og bookingudfald – ingen mails, tilbud eller kalender)
 
-**Se mailene:** send en forespørgsel til fx Esbjerg. Opret derefter en IMAP-konto i Thunderbird med
-server `127.0.0.1`, port `3143`, ingen kryptering, brugernavn `esbjerg@example.org` og adgangskode
-`demo-mail`. Alle testpostkasser står i [infra/greenmail/mailboxes.txt](infra/greenmail/mailboxes.txt).
+**Prøv mailforløbet:**
+
+1. Send en forespørgsel til fx Esbjerg med kundemail `kunde01@example.org`.
+2. Log ind som `esbjerg@danhostel.dk`, åbn gruppeforespørgslen og klik **Send standardtilbud** (eller **Skriv til kunden**).
+3. Opret en konto i Thunderbird for kunden: brugernavn `kunde01@example.org`, adgangskode `demo-mail`,
+   IMAP `127.0.0.1` port `3143` og SMTP `127.0.0.1` port `3025`, begge uden kryptering.
+4. Svar på tilbuddet fra Thunderbird. Svaret dukker op på gruppeforespørgslen efter få sekunder.
+
+Alle testpostkasser står i [infra/greenmail/mailboxes.txt](infra/greenmail/mailboxes.txt).
+På forsiden kan du sætte flueben ved en eller flere gruppeforespørgsler og se deres perioder side om side i kalenderen.
+Fra en gruppeforespørgsel kan du åbne **kalenderen** og forbinde en tydeligt markeret, fiktiv demokalender.
+Under **Udfald** registrerer du en booking (efter at den er registreret i stedets officielle bookingsystem). Kunden
+får en bekræftelse, og forespørgslen lukkes automatisk hos de andre steder.
 
 ### 5. Stop og nulstil
 
@@ -113,8 +126,8 @@ Browser ──► Nginx (frontend + proxy) ──► FastAPI (api → services �
 | `backend/app/api/` | HTTP-endpoints, validering af input, adgangskontrol (rolle, CSRF, origin) |
 | `backend/app/services/` | Forretningsregler og transaktioner (forespørgsler, login, mail) |
 | `backend/app/data/` | Databasemodeller og dataadgang (SQLAlchemy) |
-| `backend/app/integrations/` | SMTP-protokol |
-| `backend/app/mailworker.py` | Baggrundsproces, der sender mails uafhængigt af browseren |
+| `backend/app/integrations/` | SMTP/IMAP-protokol og adapter til den fiktive demokalender |
+| `backend/app/mailworker.py` | Baggrundsproces, der sender systemmails og henter kundesvar uafhængigt af browseren |
 | `backend/migrations/` | Databaseændringer (Alembic) |
 | `frontend/` | HTML, CSS og JavaScript uden framework |
 | `infra/` | Nginx- og GreenMail-opsætning |
@@ -131,10 +144,22 @@ Begrundelser for valgene står i [research.md](specs/001-danhostel-gruppeforespo
   mailhistorik ligger i PostgreSQL.
 - **Login:** faste demokonti med fælles adgangskode `1234`. Det er en loginmockup, ikke produktionssikker
   autentificering. Ingen HTTPS lokalt.
-- **Kalender og kapacitet** (kommer i US2): kun en tydeligt markeret, fiktiv demokilde. Ingen rigtig
-  integration til medlemmernes bookingsystemer.
+- **Kalender og kapacitet:** kun en tydeligt markeret, fiktiv demokilde (`backend/app/demo/calendar.py`).
+  Ingen rigtig integration til medlemmernes bookingsystemer. Kapaciteten er vejledende og vises som »ukendt«,
+  når der ikke er tilstrækkelige data. FullCalendar 7.1.5 ligger lokalt i `frontend/vendor/` (MIT).
+- **Standardtilbud** indeholder faste, tydeligt markerede **eksempelpriser**. Systemet beregner ikke priser
+  (prissætning er uden for projektets scope, og spec'en har ingen tilbudsprismotor).
+- **Kundesvar** knyttes kun automatisk til en ticket, når de sikkert kan matches (rette postkasse, kundens
+  adresse og en kendt mailreference). Andre mails bliver liggende i testpostkassen.
 - **Swagger UI** henter sine scripts fra en CDN og kræver derfor internet. Formular og login gør ikke.
 - **Historiske data** (`danhostelbookingdata/`) bruges kun til analyse og indlæses aldrig i systemet.
+
+## Design
+
+Brugerfladen følger Danhostels designguide: brandfarverne, Asul til overskrifter og tal, Readex Pro til tekst,
+primærlogoet (mindst 170 px synligt) og guidens digitale udtryk. Skrifttyperne ligger lokalt i
+`frontend/vendor/fonts/` (SIL OFL). **Designguiden er Danhostels private materiale og ligger ikke i repoet**;
+kun de tre logofiler, siden bruger, er med (`frontend/assets/brand/`). Detaljer: [docs/validation/styling.md](docs/validation/styling.md).
 
 ## Data og fortrolighed
 

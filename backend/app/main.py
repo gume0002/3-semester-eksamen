@@ -10,7 +10,18 @@ import logging
 
 from fastapi import FastAPI
 
-from app.api import auth, errors, health, public
+from app.api import (
+    auth,
+    errors,
+    health,
+    hq,
+    hq_analytics,
+    member_bookings,
+    member_calendar,
+    member_messages,
+    member_tickets,
+    public,
+)
 
 
 def create_app() -> FastAPI:
@@ -31,6 +42,12 @@ def create_app() -> FastAPI:
     errors.install(app)
     app.include_router(public.router)
     app.include_router(auth.router)
+    app.include_router(member_tickets.router)
+    app.include_router(member_messages.router)
+    app.include_router(member_calendar.router)
+    app.include_router(member_bookings.router)
+    app.include_router(hq.router)
+    app.include_router(hq_analytics.router)
     app.include_router(health.router)
     return app
 

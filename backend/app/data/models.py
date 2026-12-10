@@ -10,11 +10,13 @@ import uuid
 from datetime import date, datetime, timezone
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     LargeBinary,
@@ -42,6 +44,9 @@ MAIL_KINDS = ("form_notification", "offer", "rejection", "dialogue", "booking_co
 MAIL_DIRECTIONS = ("outbound", "inbound")
 MAIL_STATUSES = ("draft", "pending", "sending", "sent", "failed", "unknown", "received")
 SEND_RESULTS = ("sent", "failed", "unknown")
+BOOKING_STATUSES = ("confirmed", "cancelled")
+CLOSE_REASONS = ("no_booking", "declined", "customer_withdrew", "booked_elsewhere")
+RECEIPT_RESULTS = ("linked", "own_notification", "unmatched", "conflict", "unsupported")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -164,7 +169,10 @@ class Ticket(Base):
     __tablename__ = "tickets"
     __table_args__ = (
         UniqueConstraint("inquiry_id", "member_site_id", name="uq_ticket_inquiry_site"),
+        # Mål for bookingens sammensatte fremmednøgle: ticket, forespørgsel og sted skal passe sammen.
+        UniqueConstraint("id", "inquiry_id", "member_site_id", name="uq_ticket_identity"),
         CheckConstraint(_in("state", TICKET_STATES), name="state_valid"),
+        CheckConstraint(f"close_reason IS NULL OR {_in('close_reason', CLOSE_REASONS)}", name="close_reason_valid"),
         Index("ix_tickets_site_state_created", "member_site_id", "state", "created_at", "id"),
     )
 
@@ -184,6 +192,46 @@ class Ticket(Base):
     version: Mapped[int] = mapped_column(Integer, default=1)
 
 
+# --- US3: booking -----------------------------------------------------------------------
+
+
+class Booking(Base):
+    """Den registrerede, officielt bekræftede booking for en forespørgsel (én vinder pr. forespørgsel).
+
+    Medlemmets eget bookingsystem er den officielle registrering; her afspejles den. En aflysning
+    frigiver ikke unikheden: forespørgslen forbliver historisk konverteret.
+    """
+
+    __tablename__ = "bookings"
+    __table_args__ = (
+        CheckConstraint(_in("status", BOOKING_STATUSES), name="status_valid"),
+        CheckConstraint("departure > arrival", name="stay_has_night"),
+        CheckConstraint("official_registration_acknowledged", name="official_registration_required"),
+        CheckConstraint(
+            "(status = 'cancelled') = (cancelled_at IS NOT NULL)", name="cancelled_at_matches_status"
+        ),
+        # Ticket, forespørgsel og sted skal stemme sammen (sammensat reference til tickets).
+        ForeignKeyConstraint(
+            ["ticket_id", "inquiry_id", "member_site_id"],
+            ["tickets.id", "tickets.inquiry_id", "tickets.member_site_id"],
+            name="fk_booking_ticket_identity",
+        ),
+        Index("ix_bookings_site_dates", "member_site_id", "arrival", "departure"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    inquiry_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("inquiries.id"), unique=True)
+    ticket_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), unique=True)
+    member_site_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member_sites.id"))
+    arrival: Mapped[date] = mapped_column(Date)
+    departure: Mapped[date] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(20), default="confirmed")
+    confirmed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    official_registration_acknowledged: Mapped[bool] = mapped_column(Boolean)
+
+
 # --- Mail (formularmail i US1; dialog i US2) -------------------------------------------
 
 
@@ -195,6 +243,13 @@ class MailMessage(Base):
         CheckConstraint(_in("status", MAIL_STATUSES), name="status_valid"),
         Index("ix_mail_ticket_created", "ticket_id", "created_at", "id"),
         # Egne Message-ID'er er globalt unikke. Indgående dubletter håndteres via MailboxReceipt.
+        # Højst én bookingbekræftelse pr. ticket (gentaget bookingkald skaber ikke en ny).
+        Index(
+            "uq_mail_booking_confirmation",
+            "ticket_id",
+            unique=True,
+            postgresql_where=text("kind = 'booking_confirmation'"),
+        ),
         Index(
             "uq_mail_outbound_message_id",
             "internet_message_id",
@@ -208,6 +263,10 @@ class MailMessage(Base):
     submission_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("form_submissions.id"), nullable=True
     )
+    # Bookingbekræftelse: hvilken booking og hvilke datoer beskeden vedrører (uforanderligt snapshot).
+    booking_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("bookings.id"), nullable=True)
+    booking_arrival: Mapped[date | None] = mapped_column(Date, nullable=True)
+    booking_departure: Mapped[date | None] = mapped_column(Date, nullable=True)
     kind: Mapped[str] = mapped_column(String(30))
     direction: Mapped[str] = mapped_column(String(10))
     internet_message_id: Mapped[str | None] = mapped_column(String(300), nullable=True, index=True)
@@ -245,3 +304,48 @@ class SendAttempt(Base):
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     result: Mapped[str | None] = mapped_column(String(10), nullable=True)
     transport_error_code: Mapped[str | None] = mapped_column(String(60), nullable=True)
+
+
+# --- US2: indgående mails og demokalender ----------------------------------------------
+
+
+class MailboxReceipt(Base):
+    """Teknisk kvittering for én behandlet mail i en medlemsindbakke (mailbox, UIDVALIDITY, UID).
+
+    Kvitteringen og en eventuelt tilknyttet MailMessage gemmes i samme transaktion. Et uafklaret
+    match bliver kun en kvittering med årsagskode; mailen ligger fortsat i testpostkassen.
+    """
+
+    __tablename__ = "mailbox_receipts"
+    __table_args__ = (
+        UniqueConstraint("mailbox", "uidvalidity", "uid", name="uq_receipt_imap_identity"),
+        CheckConstraint(_in("result", RECEIPT_RESULTS), name="result_valid"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    member_site_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member_sites.id"), index=True)
+    mailbox: Mapped[str] = mapped_column(String(254))
+    uidvalidity: Mapped[int] = mapped_column(BigInteger)
+    uid: Mapped[int] = mapped_column(BigInteger)
+    internet_message_id: Mapped[str | None] = mapped_column(String(300), nullable=True, index=True)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    result: Mapped[str] = mapped_column(String(20))
+    reason_code: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    mail_message_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("mail_messages.id"), nullable=True)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class DemoCalendarConnection(Base):
+    """Medlemsstedets tilslutning til den interne, fiktive demokalender (ingen rigtig integration).
+
+    snapshot indeholder fiktive begivenheder, frie senge pr. nat og dækningsperioden.
+    """
+
+    __tablename__ = "demo_calendar_connections"
+
+    member_site_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("member_sites.id"), primary_key=True)
+    connected: Mapped[bool] = mapped_column(Boolean, default=True)
+    snapshot_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    valid_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    snapshot: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    source_error: Mapped[str | None] = mapped_column(String(60), nullable=True)

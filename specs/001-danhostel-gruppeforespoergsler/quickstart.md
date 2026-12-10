@@ -1,6 +1,6 @@
 # Planlagt køre- og valideringsvejledning
 
-**Status 2026-12-08:** Acceptvejledning for implementeringen. Fase 1–3 (Setup, Foundational, US1) er implementeret; den faktiske kørevejledning findes i [docs/quickstart.md](../../docs/quickstart.md) og testbeviset i [docs/validation/fase-1-3-us1.md](../../docs/validation/fase-1-3-us1.md). Trin for US2–US5 nedenfor er stadig mål, ikke afviklede resultater.
+**Status 2026-12-09:** Acceptvejledning for implementeringen. Fase 1–7 (Setup, Foundational, US1–US5) er implementeret; den faktiske kørevejledning findes i [docs/quickstart.md](../../docs/quickstart.md) og testbeviset i [docs/validation/fase-1-3-us1.md](../../docs/validation/fase-1-3-us1.md) [docs/validation/member-mail-calendar.md](../../docs/validation/member-mail-calendar.md) [docs/validation/booking-flow.md](../../docs/validation/booking-flow.md) [docs/validation/role-access.md](../../docs/validation/role-access.md) og [docs/validation/analytics.md](../../docs/validation/analytics.md). Tableau-kontrollen (T055) og trinene for fase 8 (drift, belastning, opbevaring) nedenfor er stadig mål, ikke afviklede resultater.
 
 ## Forudsætninger og opsætning
 
