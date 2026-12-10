@@ -3,6 +3,7 @@
 import { el } from "./api.js";
 import { currentSession, login, logout } from "./auth.js";
 import { renderCalendar } from "./calendar.js";
+import { renderHqDashboard } from "./hq-dashboard.js";
 import { renderHqInquiries, renderHqInquiry } from "./hq-inquiries.js";
 import { renderTicketDetail, renderTicketList } from "./tickets.js";
 
@@ -48,7 +49,7 @@ function topbarUser(session) {
   });
   const nav = session.actor.role === "member"
     ? [el("a", { href: "#/tickets" }, "Tickets"), el("a", { href: "#/calendar" }, "Kalender")]
-    : [el("a", { href: "#/hq" }, "Forespørgsler")];
+    : [el("a", { href: "#/hq" }, "Forespørgsler"), el("a", { href: "#/hq/dashboard" }, "Dashboard")];
   return el("nav", { class: "usernav" }, ...nav, el("span", {}, role), button);
 }
 
@@ -65,7 +66,8 @@ async function route() {
   try {
     // Hovedkontoret har kun sit eget overblik; medlemmets skærme findes ikke for HQ (og API'et afviser dem).
     if (session.actor.role === "head_office") {
-      if (parts[0] === "hq" && parts[1] === "inquiries" && parts[2]) await renderHqInquiry(main, parts[2]);
+      if (parts[0] === "hq" && parts[1] === "dashboard") stopView = renderHqDashboard(main);
+      else if (parts[0] === "hq" && parts[1] === "inquiries" && parts[2]) await renderHqInquiry(main, parts[2]);
       else await renderHqInquiries(main);
       return;
     }

@@ -1,0 +1,9 @@
+received_month,group_type,demand,converted,closed_without_booking,open,unknown,denominator,conversion_rate,active_bookings,cancelled_bookings,generated_at,dataset_kind
+2026-03-01,lejrskole,6,2,2,1,1,4,0.5,1,1,2026-12-09T22:59:00.065076Z,fictional_operational_demo
+2026-03-01,sport,0,0,0,0,0,0,,0,0,2026-12-09T22:59:00.065076Z,fictional_operational_demo
+2026-03-01,gruppe,0,0,0,0,0,0,,0,0,2026-12-09T22:59:00.065076Z,fictional_operational_demo
+2026-03-01,moede_og_kursus,0,0,0,0,0,0,,0,0,2026-12-09T22:59:00.065076Z,fictional_operational_demo
+2026-04-01,lejrskole,0,0,0,0,0,0,,0,0,2026-12-09T22:59:00.065076Z,fictional_operational_demo
+2026-04-01,sport,0,0,0,0,0,0,,0,0,2026-12-09T22:59:00.065076Z,fictional_operational_demo
+2026-04-01,gruppe,0,0,0,0,0,0,,0,0,2026-12-09T22:59:00.065076Z,fictional_operational_demo
+2026-04-01,moede_og_kursus,0,0,0,0,0,0,,0,0,2026-12-09T22:59:00.065076Z,fictional_operational_demo

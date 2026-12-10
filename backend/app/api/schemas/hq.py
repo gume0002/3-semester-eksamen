@@ -47,3 +47,30 @@ class HQInquiryList(StrictModel):
     page: int = Field(ge=1)
     page_size: int = Field(ge=1, le=100)
     total: int = Field(ge=0)
+
+
+# --- US5: dashboard -------------------------------------------------------------------------
+
+
+class AnalyticsCounts(StrictModel):
+    demand: int = Field(ge=0)
+    converted: int = Field(ge=0)
+    closed_without_booking: int = Field(ge=0)
+    open: int = Field(ge=0)
+    unknown: int = Field(ge=0)
+    denominator: int = Field(ge=0)
+    conversion_rate: float | None = Field(ge=0, le=1)
+    active_bookings: int = Field(ge=0)
+    cancelled_bookings: int = Field(ge=0)
+
+
+class AnalyticsBucket(AnalyticsCounts):
+    received_month: date
+    group_type: GroupType
+
+
+class Dashboard(StrictModel):
+    generated_at: datetime
+    dataset_kind: Literal["fictional_operational_demo"]
+    totals: AnalyticsCounts
+    buckets: list[AnalyticsBucket]
