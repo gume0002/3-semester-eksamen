@@ -1,7 +1,8 @@
 # Danhostel – gruppeforespørgsler
 
-Eksamensprojekt (IT-arkitektur, 3. semester). Et internt ticket management-system, hvor en kunde udfylder
-én formular, vælger 1–3 Danhostels, og hvert valgt sted automatisk får sin egen sag (ticket) og en mail.
+Eksamensprojekt (IT-arkitektur, 3. semester). Et internt system til gruppeforespørgsler, hvor en kunde udfylder
+én formular, vælger 1–3 Danhostels, og hvert valgt sted automatisk får sin egen sag og en mail.
+Internt (i koden, API'et og dokumentationen) kaldes stedets sag en *ticket*; brugerne ser den som en *gruppeforespørgsel*.
 Hovedkontoret skal ikke længere afklare og videresende forespørgsler manuelt.
 
 > **Demo med fiktive data.** Login, mail og kalender er simuleret lokalt. Der er ingen forbindelse til
@@ -68,15 +69,16 @@ Til dashboardet kan du desuden indlæse analysens kontrolfixture (seks fiktive s
 **Prøv mailforløbet:**
 
 1. Send en forespørgsel til fx Esbjerg med kundemail `kunde01@example.org`.
-2. Log ind som `esbjerg@danhostel.dk`, åbn ticketen og send et tilbud til kunden.
+2. Log ind som `esbjerg@danhostel.dk`, åbn gruppeforespørgslen og klik **Send standardtilbud** (eller **Skriv til kunden**).
 3. Opret en konto i Thunderbird for kunden: brugernavn `kunde01@example.org`, adgangskode `demo-mail`,
    IMAP `127.0.0.1` port `3143` og SMTP `127.0.0.1` port `3025`, begge uden kryptering.
-4. Svar på tilbuddet fra Thunderbird. Svaret dukker op på ticketen efter få sekunder.
+4. Svar på tilbuddet fra Thunderbird. Svaret dukker op på gruppeforespørgslen efter få sekunder.
 
 Alle testpostkasser står i [infra/greenmail/mailboxes.txt](infra/greenmail/mailboxes.txt).
-Fra ticketen kan du også åbne **kalenderen** og forbinde en tydeligt markeret, fiktiv demokalender.
+På forsiden kan du sætte flueben ved en eller flere gruppeforespørgsler og se deres perioder side om side i kalenderen.
+Fra en gruppeforespørgsel kan du åbne **kalenderen** og forbinde en tydeligt markeret, fiktiv demokalender.
 Under **Udfald** registrerer du en booking (efter at den er registreret i stedets officielle bookingsystem). Kunden
-får en bekræftelse, og de andre steders tickets på samme forespørgsel lukkes automatisk.
+får en bekræftelse, og forespørgslen lukkes automatisk hos de andre steder.
 
 ### 5. Stop og nulstil
 
@@ -145,10 +147,19 @@ Begrundelser for valgene står i [research.md](specs/001-danhostel-gruppeforespo
 - **Kalender og kapacitet:** kun en tydeligt markeret, fiktiv demokilde (`backend/app/demo/calendar.py`).
   Ingen rigtig integration til medlemmernes bookingsystemer. Kapaciteten er vejledende og vises som »ukendt«,
   når der ikke er tilstrækkelige data. FullCalendar 7.1.5 ligger lokalt i `frontend/vendor/` (MIT).
+- **Standardtilbud** indeholder faste, tydeligt markerede **eksempelpriser**. Systemet beregner ikke priser
+  (prissætning er uden for projektets scope, og spec'en har ingen tilbudsprismotor).
 - **Kundesvar** knyttes kun automatisk til en ticket, når de sikkert kan matches (rette postkasse, kundens
   adresse og en kendt mailreference). Andre mails bliver liggende i testpostkassen.
 - **Swagger UI** henter sine scripts fra en CDN og kræver derfor internet. Formular og login gør ikke.
 - **Historiske data** (`danhostelbookingdata/`) bruges kun til analyse og indlæses aldrig i systemet.
+
+## Design
+
+Brugerfladen følger Danhostels designguide: brandfarverne, Asul til overskrifter og tal, Readex Pro til tekst,
+primærlogoet (mindst 170 px synligt) og guidens digitale udtryk. Skrifttyperne ligger lokalt i
+`frontend/vendor/fonts/` (SIL OFL). **Designguiden er Danhostels private materiale og ligger ikke i repoet**;
+kun de tre logofiler, siden bruger, er med (`frontend/assets/brand/`). Detaljer: [docs/validation/styling.md](docs/validation/styling.md).
 
 ## Data og fortrolighed
 

@@ -19,7 +19,6 @@
  */
 
 @font-face { font-family: "Asul"; font-weight: 400; font-style: normal; font-display: swap; src: url("../vendor/fonts/asul-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Asul"; font-weight: 700; font-style: normal; font-display: swap; src: url("../vendor/fonts/asul-latin-700-normal.woff2") format("woff2"); }
 @font-face { font-family: "Readex Pro"; font-weight: 300; font-style: normal; font-display: swap; src: url("../vendor/fonts/readex-pro-latin-300-normal.woff2") format("woff2"); }
 @font-face { font-family: "Readex Pro"; font-weight: 400; font-style: normal; font-display: swap; src: url("../vendor/fonts/readex-pro-latin-400-normal.woff2") format("woff2"); }
 
@@ -176,8 +175,9 @@ button, a.button {
 button:hover, a.button:hover { background: #a2bad8; color: var(--svale-sort); }
 button.secondary, a.button.secondary { background: transparent; border-color: var(--svale-sort); }
 button.secondary:hover, a.button.secondary:hover { background: var(--varm-ler-lys); }
-button.danger { background: var(--ler-roed); }
-button.danger:hover { background: #cf7a5a; }
+/* Fare-handling: lerrød som accent (kant), lys baggrund – svalesort tekst giver tilstrækkelig kontrast. */
+button.danger { background: var(--daggry-rosa-lys); border-color: var(--ler-roed); border-width: 2px; }
+button.danger:hover { background: #f3cfd5; }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 .usernav button { padding: var(--space-2) var(--space-4); border-radius: 999px; }
 .actions { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }

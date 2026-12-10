@@ -5,7 +5,7 @@ Danhostels skrifttyper fra designguiden, hentet uændret fra npm-pakkerne `@font
 
 | Fil | Brug |
 |---|---|
-| `asul-latin-400/700-normal.woff2` | Asul – overskrifter og større tekster (primær font) |
+| `asul-latin-400-normal.woff2` | Asul Regular – overskrifter og nøgletal (primær font) |
 | `readex-pro-latin-300/400-normal.woff2` | Readex Pro – Light til brødtekst, Regular til betjening (sekundær font) |
 
 Lokalt medleveret, så siden ikke afhænger af Google Fonts/CDN.
