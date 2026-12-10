@@ -14,8 +14,9 @@ function showLogin(message = "") {
   const error = el("p", { class: "error", role: "alert" }, message);
   const form = el(
     "form",
-    { class: "card narrow", "aria-label": "Login" },
+    { "aria-label": "Login" },
     el("h1", {}, "Log ind"),
+    el("p", { class: "hint" }, "For medlemssteder og hovedkontoret."),
     el("label", {}, "Login", el("input", { name: "login", type: "text", autocomplete: "username", required: "" })),
     el("label", {}, "Adgangskode", el("input", { name: "password", type: "password", autocomplete: "current-password", required: "" })),
     error,
@@ -31,7 +32,17 @@ function showLogin(message = "") {
       error.textContent = err.status === 401 ? "Forkert login eller adgangskode" : err.message;
     }
   });
-  main.replaceChildren(form);
+  // Svalesort brandpanel med hvidt primærlogo (designguiden: lyst logo på mørk baggrund).
+  const brand = el(
+    "div",
+    { class: "login-brand" },
+    el("img", { src: "assets/brand/logo-primaer-hvid.svg", alt: "Danhostel", width: "200", height: "75" }),
+    el("div", {},
+      el("h2", {}, "Gruppeforespørgsler"),
+      el("p", {}, "Ét sted til forespørgsler, dialog med gæsterne og bookinger – for værterne og hovedkontoret sammen."),
+    ),
+  );
+  main.replaceChildren(el("div", { class: "login-layout" }, brand, form));
 }
 
 let stopView = null; // stopper automatisk opdatering/kalender, når man skifter visning
@@ -48,8 +59,16 @@ function topbarUser(session) {
     showLogin();
   });
   const nav = session.actor.role === "member"
-    ? [el("a", { href: "#/tickets" }, "Tickets"), el("a", { href: "#/calendar" }, "Kalender")]
+    ? [el("a", { href: "#/tickets" }, "Gruppeforespørgsler"), el("a", { href: "#/calendar" }, "Kalender")]
     : [el("a", { href: "#/hq" }, "Forespørgsler"), el("a", { href: "#/hq/dashboard" }, "Dashboard")];
+  // Markér den aktive side i menuen.
+  const fallback = session.actor.role === "member" ? "#/tickets" : "#/hq";
+  const current = ["", "#", "#/"].includes(location.hash) ? fallback : location.hash;
+  for (const link of nav) {
+    const href = link.getAttribute("href");
+    const active = href === "#/hq" ? current === "#/hq" || current.startsWith("#/hq/inquiries") : current.startsWith(href);
+    if (active) link.setAttribute("aria-current", "page");
+  }
   return el("nav", { class: "usernav" }, ...nav, el("span", {}, role), button);
 }
 
@@ -71,9 +90,9 @@ async function route() {
       else await renderHqInquiries(main);
       return;
     }
-    if (parts[0] === "tickets" && parts[1]) stopView = await renderTicketDetail(main, parts[1]);
+    if (parts[0] === "tickets" && parts[1]) stopView = await renderTicketDetail(main, parts[1], session);
     else if (parts[0] === "calendar") stopView = await renderCalendar(main, new URLSearchParams(query).get("ticket"));
-    else await renderTicketList(main);
+    else stopView = await renderTicketList(main, {}, session);
   } catch (err) {
     if (err.status === 401) {
       currentSessionInfo = null;
@@ -81,7 +100,7 @@ async function route() {
       return;
     }
     main.replaceChildren(el("section", { class: "card" }, el("p", { class: "error" },
-      err.status === 404 ? (session.actor.role === "head_office" ? "Forespørgslen findes ikke." : "Ticketen findes ikke.") : `Fejl: ${err.message}`),
+      err.status === 404 ? (session.actor.role === "head_office" ? "Forespørgslen findes ikke." : "Gruppeforespørgslen findes ikke.") : `Fejl: ${err.message}`),
       el("a", { href: session.actor.role === "head_office" ? "#/hq" : "#/tickets" }, "Til oversigten")));
   }
 }
@@ -92,6 +111,15 @@ function showHome(session) {
 }
 
 window.addEventListener("hashchange", route);
+
+// Filter og sidebladring i ticketoversigten genindlæser listen (og stopper den gamle kalender).
+async function showTicketList(options) {
+  if (!currentSessionInfo) return;
+  stopView?.();
+  stopView = await renderTicketList(main, options, currentSessionInfo);
+}
+window.addEventListener("tickets:filter", (event) => showTicketList({ page: 1, state: event.detail }));
+window.addEventListener("tickets:page", (event) => showTicketList(event.detail));
 
 const session = await currentSession();
 session ? showHome(session) : showLogin();

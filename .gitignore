@@ -25,3 +25,6 @@ backups/
 .vscode/
 .idea/
 *.swp
+
+# Danhostels designpakke (lokal reference). Repoet er offentligt – kun de logofiler, frontenden bruger, committes.
+design/

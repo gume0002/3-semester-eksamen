@@ -42,7 +42,7 @@ export function renderMessages(container, ticket) {
     "form",
     { class: "compose" },
     formTitle,
-    el("p", { class: "hint" }, `Sendes fra jeres postkasse til kundens e-mail (${ticket.inquiry.leader_email}). Ticketreferencen tilføjes emnet.`),
+    el("p", { class: "hint" }, `Sendes fra jeres postkasse til kundens e-mail (${ticket.inquiry.leader_email}). Forespørgslens nummer tilføjes emnet.`),
     el("label", {}, "Type", kind),
     el("label", {}, "Emne", subject),
     el("label", {}, "Tekst", body),

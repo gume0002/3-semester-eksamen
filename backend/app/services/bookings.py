@@ -68,7 +68,7 @@ def _lock_own(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID) -> tuple[In
     """Find egen ticket (ellers 404) og lås forespørgsel → tickets i fast rækkefølge."""
     row = ticket_repo.get_for_site(db, site_id, ticket_id)
     if row is None:
-        raise NotFound("Ticketen findes ikke", code="ticket_not_found")
+        raise NotFound("Gruppeforespørgslen findes ikke", code="ticket_not_found")
     inquiry = repo.lock_inquiry(db, row[0].inquiry_id)
     tickets = repo.lock_tickets(db, inquiry.id)
     ticket = next(t for t in tickets if t.id == ticket_id)
@@ -77,7 +77,7 @@ def _lock_own(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID) -> tuple[In
 
 def _check_version(ticket: Ticket, expected_version: int) -> None:
     if ticket.version != expected_version:
-        raise Conflict("Ticketen er ændret i mellemtiden. Genindlæs og prøv igen.", code="version_conflict")
+        raise Conflict("Gruppeforespørgslen er ændret i mellemtiden. Genindlæs og prøv igen.", code="version_conflict")
 
 
 def close_without_booking(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID, reason: str,
@@ -86,7 +86,7 @@ def close_without_booking(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID,
         raise ValidationFailed("Ugyldig årsag", code="close_reason_invalid")
     _inquiry, _tickets, ticket = _lock_own(db, site_id, ticket_id)
     if ticket.state != "open":
-        raise Conflict("Kun åbne tickets kan afsluttes", code="ticket_not_open")
+        raise Conflict("Kun åbne gruppeforespørgsler kan afsluttes", code="ticket_not_open")
     _check_version(ticket, expected_version)
     now = datetime.now(timezone.utc)
     ticket.state, ticket.close_reason, ticket.closed_at = "closed_without_booking", reason, now
@@ -111,7 +111,7 @@ def register_booking(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID, arri
             return BookingResult(existing, ticket, repo.confirmation_for(db, existing.id), created=False)
         raise Conflict("Forespørgslen er allerede booket", code="booking_exists")
     if ticket.state != "open":
-        raise Conflict("Kun åbne tickets kan bookes", code="ticket_not_open")
+        raise Conflict("Kun åbne gruppeforespørgsler kan bookes", code="ticket_not_open")
     _check_version(ticket, expected_version)
 
     now = datetime.now(timezone.utc)

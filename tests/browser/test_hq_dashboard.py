@@ -33,6 +33,8 @@ def test_dashboard_viser_fixturens_tal_og_markerer_gamle_data(page, db):
     page.locator(".tile", has_text="Konvertering").get_by_text("50 %").wait_for()
     page.locator(".tile", has_text="Konvertering").get_by_text("2 booket af 4 afgjorte").wait_for()
     page.get_by_text(re.compile(r"Opdateret kl\. .*fiktive driftsdata")).wait_for()
+    assert page.locator("table.tickets td", has_text="Kan ikke beregnes").count() == 0  # tomme rækker skjult
+    page.get_by_label(re.compile("Vis måneder og typer uden forespørgsler")).check()
     assert page.locator("table.tickets td", has_text="Kan ikke beregnes").count() >= 3  # typer uden afgjorte sager
     href = page.get_by_role("link", name="Hent CSV til Tableau").get_attribute("href")
     assert href.startswith("/api/hq/analytics.csv")

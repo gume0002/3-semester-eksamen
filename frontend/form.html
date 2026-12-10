@@ -4,17 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gruppeforespørgsel – Danhostel</title>
+  <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
   <header class="topbar">
-    <span class="brand">Danhostel – gruppeforespørgsel</span>
+    <span class="brand"><img src="assets/brand/logo-primaer-svalesort.svg" alt="Danhostel" width="170" height="64"><span class="brand-sub">Forespørgsel for grupper</span></span>
     <span class="demo-badge">Demoformular – brug kun fiktive oplysninger</span>
   </header>
   <main>
     <form id="inquiry-form" class="card" novalidate>
-      <h1>Forespørgsel om overnatning for grupper</h1>
-      <p>Udfyld formularen én gang og vælg 1–3 Danhostels. Hvert valgt sted modtager forespørgslen og svarer dig direkte på e-mail.</p>
+      <div class="panel-dark form-intro">
+        <h1>Forespørgsel om overnatning for grupper</h1>
+        <p>Fortæl os om jeres gruppe, og vælg 1–3 Danhostels. Hvert sted får jeres forespørgsel og svarer jer direkte på e-mail. Vi glæder os til at høre fra jer.</p>
+      </div>
 
       <fieldset>
         <legend>Gruppe</legend>
@@ -87,9 +90,9 @@
       <button type="submit">Send forespørgsel</button>
     </form>
     <section id="receipt" class="card" hidden>
-      <h1>Tak – din forespørgsel er modtaget</h1>
+      <h1>Tak – vi har modtaget jeres forespørgsel</h1>
       <p id="receipt-text"></p>
-      <p>De valgte steder kontakter dig på den oplyste e-mail.</p>
+      <p>De valgte steder kontakter jer på den oplyste e-mail.</p>
       <button type="button" id="new-inquiry" class="secondary">Send en ny forespørgsel</button>
     </section>
   </main>

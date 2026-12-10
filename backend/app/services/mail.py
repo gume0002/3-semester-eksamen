@@ -58,7 +58,7 @@ def form_notification_text(inquiry: Inquiry, ticket: Ticket, site: MemberSite) -
     )
     lines = [
         f"Ny gruppeforespørgsel til {site.name}",
-        f"Ticket: {ticket.reference}",
+        f"Forespørgselsnummer: {ticket.reference}",
         "",
         f"Gruppetype: {GROUP_TYPE_LABELS[inquiry.group_type]}",
         f"Gruppenavn: {inquiry.group_name}",
@@ -74,7 +74,7 @@ def form_notification_text(inquiry: Inquiry, ticket: Ticket, site: MemberSite) -
         f"EAN: {inquiry.ean or 'Ikke angivet'}",
         f"Bemærkninger: {inquiry.comments or 'Ingen'}",
         "",
-        "Svar kunden fra ticketen i Danhostels ticket management-system.",
+        "Svar kunden fra gruppeforespørgslen i Danhostels system til gruppeforespørgsler.",
     ]
     return subject, "\n".join(lines) + "\n"
 
@@ -188,7 +188,7 @@ def _check_lengths(subject: str, body: str) -> None:
 def _own_ticket(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID) -> Ticket:
     ticket = ticket_repo.lock_for_site(db, site_id, ticket_id)
     if ticket is None:  # findes ikke ELLER tilhører et andet sted: samme svar
-        raise NotFound("Ticketen findes ikke", code="ticket_not_found")
+        raise NotFound("Gruppeforespørgslen findes ikke", code="ticket_not_found")
     return ticket
 
 
@@ -447,7 +447,7 @@ def booking_confirmation_text(ticket: Ticket, booking, site: MemberSite, inquiry
         "",
         f"Vi bekræfter hermed jeres gruppebooking hos {site.name}.",
         "",
-        f"Ticket: {ticket.reference}",
+        f"Forespørgselsnummer: {ticket.reference}",
         f"Gruppe: {inquiry.group_name}",
         f"Ankomst: {booking.arrival.isoformat()}",
         f"Afrejse: {booking.departure.isoformat()} ({nights} {'nat' if nights == 1 else 'nætter'})",
