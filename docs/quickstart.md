@@ -22,6 +22,16 @@ docker compose ps
 Migrationen (`alembic upgrade head`) kører automatisk som tjenesten `migrate`, før API og mailworker starter.
 Seed er eksplicit, idempotent og overskriver ikke eksisterende sager.
 
+Flere data til dashboard og Tableau (fiktiv belastningsfixture, ca. 3.000 sager over 12 måneder, ca. 20 sekunder):
+
+```bash
+docker compose run --rm api python -m app.demo seed --profile load
+```
+
+Mailene i fixturen gemmes som allerede sendt/modtaget historik, så mailworkeren sender ingen testmails. Vil du tilbage
+til en tom demo, nulstiller `python -m app.demo reset --confirm-fictional-data` **alle** data. Se
+[validation/load-fixture.md](validation/load-fixture.md).
+
 | Adresse | Indhold |
 |---|---|
 | http://localhost:8080/ | Login for medlemssteder og hovedkontor |

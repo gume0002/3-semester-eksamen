@@ -52,7 +52,7 @@ docker compose -p danhostel-test --env-file .env.test --profile test run --rm te
 
 Testprofilen omfatter en værktøjscontainer `test` med versionslåste testpakker og Playwright-browser. Den må kun bruge testprojektets services, ikke walkthrough-data. GitHub Actions genbruger de relevante kommandoer ved PR; belastningsprøven køres separat ved dokumenteret milepæl. CI-workflow og testkode skrives først i Implement.
 
-For belastningsprøven seedes 50 medlemssteder, én HQ-konto, 3.000 fiktive inquiries, 9.000 tickets og tre mails pr. ticket som reproducerbart grundlag. 51 samtidige brugere, to minutters opvarmning og ti minutters måling følger profil i planen. Inkludér normale historikpolls i belastningen. Rapportér separat p95 for ticketliste, ticketdetalje og dashboard; målet er ≤ 2 sekunder med ingen skjulte funktionsfejl. Hardware, image-/pakkeversioner, datamængder, stikprøveantal og fejlrate skal fremgå. Der er ingen bestået belastningsmåling endnu.
+For belastningsprøven seedes 50 medlemssteder, én HQ-konto, 3.000 fiktive inquiries og op til 9.000 tickets med mailhistorik og realistisk dataspredning som reproducerbart grundlag (KR-004, plan.md). 51 samtidige brugere, to minutters opvarmning og ti minutters måling følger profil i planen. Inkludér normale historikpolls i belastningen. Rapportér separat p95 for ticketliste, ticketdetalje og dashboard; målet er ≤ 2 sekunder med ingen skjulte funktionsfejl. Hardware, image-/pakkeversioner, datamængder, stikprøveantal og fejlrate skal fremgå. Der er ingen bestået belastningsmåling endnu.
 
 Analysefixture med seks inquiries skal give 2/4 = 50 % og demand 6 i både API og CSV, inklusive en senere aflysning. Den ukendte fiktive sag er ikke et historisk kundedatasæt.
 
