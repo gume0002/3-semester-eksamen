@@ -1,6 +1,6 @@
 # Planlagt køre- og valideringsvejledning
 
-**Status 2026-12-08:** Acceptvejledning for implementeringen. Fase 1–3 (Setup, Foundational, US1) er implementeret; den faktiske kørevejledning findes i [docs/quickstart.md](../../docs/quickstart.md) og testbeviset i [docs/validation/fase-1-3-us1.md](../../docs/validation/fase-1-3-us1.md). Trin for US2–US5 nedenfor er stadig mål, ikke afviklede resultater.
+**Status 2026-12-09:** Acceptvejledning for implementeringen. Fase 1–4 (Setup, Foundational, US1, US2) er implementeret; den faktiske kørevejledning findes i [docs/quickstart.md](../../docs/quickstart.md) og testbeviset i [docs/validation/fase-1-3-us1.md](../../docs/validation/fase-1-3-us1.md) og [docs/validation/member-mail-calendar.md](../../docs/validation/member-mail-calendar.md). Trin for US3–US5 nedenfor er stadig mål, ikke afviklede resultater.
 
 ## Forudsætninger og opsætning
 

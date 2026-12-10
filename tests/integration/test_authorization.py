@@ -1,6 +1,6 @@
 """Login, session, logout, CSRF/origin og rollekontrol mod rigtig PostgreSQL (FR-018–020, KR-002).
 
-Adgang til andre medlemssteders tickets testes i test_member_tickets.py, når ticket-endpoints findes (US2).
+Adgang til andre medlemssteders tickets (404) testes i test_member_mail.py.
 """
 
 import logging

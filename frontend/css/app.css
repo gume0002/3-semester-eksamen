@@ -49,3 +49,49 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .site { display: flex; align-items: center; gap: 0.4rem; margin: 0.2rem 0; }
 .site input { width: auto; display: inline; margin: 0; }
 .site[hidden] { display: none; }
+
+/* --- US2: medlemmets tickets, mails og kalender --- */
+main { max-width: 1100px; }
+.usernav { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.usernav a { color: #fff; }
+.usernav button { padding: 0.3rem 0.8rem; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+label.inline { display: flex; align-items: center; gap: 0.5rem; }
+label.inline select { width: auto; margin: 0; }
+table.tickets { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.tickets th, .tickets td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--border); }
+.tickets td.num { text-align: right; }
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; gap: 0.5rem; }
+.badge { font-size: 0.8rem; background: #e6edf2; padding: 0.15rem 0.55rem; border-radius: 999px; }
+dl.fields { display: grid; grid-template-columns: minmax(140px, max-content) 1fr; gap: 0.3rem 1rem; }
+dl.fields dt { color: var(--muted); }
+dl.fields dd { margin: 0; overflow-wrap: anywhere; }
+section.card + section.card { margin-top: 1rem; }
+.messages { display: grid; gap: 0.75rem; margin-bottom: 1.5rem; }
+.message { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; }
+.message.in { border-left: 4px solid #2e7d32; }
+.message.out { border-left: 4px solid var(--brand); }
+.message.status-failed, .message.status-unknown { border-left-color: var(--error); }
+.message header { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.message time { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
+.message .subject { font-weight: 600; margin: 0.5rem 0 0.25rem; }
+.message pre.body { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 0; max-height: 400px; overflow-y: auto; }
+.actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+.compose { border-top: 1px solid var(--border); padding-top: 1rem; }
+.demo-note { background: #fff3e0; color: var(--demo); padding: 0.5rem 0.75rem; border-radius: 4px; }
+.assessment { margin: 0.3rem 0; }
+.assessment.sufficient { color: #2e7d32; }
+.assessment.insufficient { color: var(--error); }
+.assessment.unknown { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.9rem; }
+.legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+.swatch { width: 0.9rem; height: 0.9rem; border-radius: 2px; display: inline-block; }
+.swatch[data-source="requested_period"] { background: #0b5c7a; }
+.swatch[data-source="alternative_period"] { background: #6b8fa3; }
+.swatch[data-source="own_booking"] { background: #2e7d32; }
+.swatch[data-source="demo_calendar"] { background: #8a4b00; }
+.calendar { margin-top: 1rem; }
+@media (max-width: 640px) {
+  dl.fields { grid-template-columns: 1fr; }
+  table.tickets { display: block; overflow-x: auto; }
+}

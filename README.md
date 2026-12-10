@@ -13,7 +13,7 @@ Hovedkontoret skal ikke længere afklare og videresende forespørgsler manuelt.
 |---|---|
 | Kundeformular → forespørgsel → én ticket pr. valgt sted → formularmail (US1) | ✅ Implementeret og testet |
 | Login, sessioner og rollekontrol i backend | ✅ Implementeret og testet |
-| Medlemmets ticketoversigt, maildialog og kalender (US2) | ⏳ Ikke implementeret |
+| Medlemmets ticketoversigt, maildialog med kunden og kalender med fiktiv demokilde (US2) | ✅ Implementeret og testet |
 | Booking, lukning og aflysning (US3) | ⏳ Ikke implementeret |
 | Hovedkontorets overblik (US4) | ⏳ Ikke implementeret |
 | Dashboard, konvertering og CSV til Tableau (US5) | ⏳ Ikke implementeret |
@@ -63,9 +63,16 @@ Første build tager et par minutter. `--wait` venter, til alle tjenester er sund
 - Medlemssted: `esbjerg@danhostel.dk` (eller `københavn@danhostel.dk`, `odense@danhostel.dk`, …)
 - Hovedkontor: `hovedkontor@danhostel.dk`
 
-**Se mailene:** send en forespørgsel til fx Esbjerg. Opret derefter en IMAP-konto i Thunderbird med
-server `127.0.0.1`, port `3143`, ingen kryptering, brugernavn `esbjerg@example.org` og adgangskode
-`demo-mail`. Alle testpostkasser står i [infra/greenmail/mailboxes.txt](infra/greenmail/mailboxes.txt).
+**Prøv mailforløbet:**
+
+1. Send en forespørgsel til fx Esbjerg med kundemail `kunde01@example.org`.
+2. Log ind som `esbjerg@danhostel.dk`, åbn ticketen og send et tilbud til kunden.
+3. Opret en konto i Thunderbird for kunden: brugernavn `kunde01@example.org`, adgangskode `demo-mail`,
+   IMAP `127.0.0.1` port `3143` og SMTP `127.0.0.1` port `3025`, begge uden kryptering.
+4. Svar på tilbuddet fra Thunderbird. Svaret dukker op på ticketen efter få sekunder.
+
+Alle testpostkasser står i [infra/greenmail/mailboxes.txt](infra/greenmail/mailboxes.txt).
+Fra ticketen kan du også åbne **kalenderen** og forbinde en tydeligt markeret, fiktiv demokalender.
 
 ### 5. Stop og nulstil
 
@@ -113,8 +120,8 @@ Browser ──► Nginx (frontend + proxy) ──► FastAPI (api → services �
 | `backend/app/api/` | HTTP-endpoints, validering af input, adgangskontrol (rolle, CSRF, origin) |
 | `backend/app/services/` | Forretningsregler og transaktioner (forespørgsler, login, mail) |
 | `backend/app/data/` | Databasemodeller og dataadgang (SQLAlchemy) |
-| `backend/app/integrations/` | SMTP-protokol |
-| `backend/app/mailworker.py` | Baggrundsproces, der sender mails uafhængigt af browseren |
+| `backend/app/integrations/` | SMTP/IMAP-protokol og adapter til den fiktive demokalender |
+| `backend/app/mailworker.py` | Baggrundsproces, der sender systemmails og henter kundesvar uafhængigt af browseren |
 | `backend/migrations/` | Databaseændringer (Alembic) |
 | `frontend/` | HTML, CSS og JavaScript uden framework |
 | `infra/` | Nginx- og GreenMail-opsætning |
@@ -131,8 +138,11 @@ Begrundelser for valgene står i [research.md](specs/001-danhostel-gruppeforespo
   mailhistorik ligger i PostgreSQL.
 - **Login:** faste demokonti med fælles adgangskode `1234`. Det er en loginmockup, ikke produktionssikker
   autentificering. Ingen HTTPS lokalt.
-- **Kalender og kapacitet** (kommer i US2): kun en tydeligt markeret, fiktiv demokilde. Ingen rigtig
-  integration til medlemmernes bookingsystemer.
+- **Kalender og kapacitet:** kun en tydeligt markeret, fiktiv demokilde (`backend/app/demo/calendar.py`).
+  Ingen rigtig integration til medlemmernes bookingsystemer. Kapaciteten er vejledende og vises som »ukendt«,
+  når der ikke er tilstrækkelige data. FullCalendar 7.1.5 ligger lokalt i `frontend/vendor/` (MIT).
+- **Kundesvar** knyttes kun automatisk til en ticket, når de sikkert kan matches (rette postkasse, kundens
+  adresse og en kendt mailreference). Andre mails bliver liggende i testpostkassen.
 - **Swagger UI** henter sine scripts fra en CDN og kræver derfor internet. Formular og login gør ikke.
 - **Historiske data** (`danhostelbookingdata/`) bruges kun til analyse og indlæses aldrig i systemet.
 

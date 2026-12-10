@@ -25,6 +25,11 @@ SCHEMAS = {
     "SessionOut": "Session",
     "ActorOut": "Actor",
     "ErrorOut": "Error",
+    # US2: samme navne som kontrakten
+    **{name: name for name in [
+        "TicketList", "TicketSummary", "TicketDetail", "MemberInquiry", "Booking", "MessageList", "Message",
+        "MessageDraft", "MessageEdit", "Calendar", "CalendarConnection", "CalendarEvent", "Availability",
+    ]},
 }
 
 
