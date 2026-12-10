@@ -94,3 +94,12 @@ Snapshot gyldigt i fem minutter er en teknisk demoværdi. Genhentning sker ved t
 - Fremmednøgler og unikhedsregler beskytter relationer. Kontoens sted og bookingers tværgående relationer får DB-checks, hvor muligt. Services validerer regler, der kræver flere rækker, inden for samme transaktion.
 - Slette-/anonymiseringsfunktionen skal efter Danhostels godkendte periode fjerne kontaktfelter, snapshot, rå MIME, mailtekster, emner og eventuelle personfelter i fejlposter. Aggregerede tællere må kun bevares uden personkobling. G-RETENTION blokerer fastsættelse af en virkelig frist; denne plan ændrer ikke FR-024/SC-008.
 - Historiske Excel-data er ikke seeddata. Fiktive testkonti og kalender-/mailfixtures kan nulstilles særskilt. Databasebackup kan indeholde samme følsomme data som databasen og omfattes af den senere godkendte drifts-/opbevaringspolitik.
+
+## Implementeringsnoter (2026-12-08)
+
+Noterne beskriver, hvordan den faktiske implementering forholder sig til den planlagte model. De ændrer ingen godkendte beslutninger.
+
+- `MailMessage` og `SendAttempt` er oprettet i US1 (migration `0001`), fordi formularmailen skal gemmes sammen med ticketen (T022). `MailboxReceipt`, `Booking` og `DemoCalendarConnection` er endnu ikke oprettet.
+- Indgående kundesvar har mailtypen `customer_reply`, da tabellen ovenfor ikke nævner en type for indgående mails.
+- `Session.csrf_token_hash` gemmes, men kontrollen sker ved at genberegne tokenet med HMAC ud fra sessionscookien og serverhemmeligheden, som beskrevet under `Session`.
+- Ticketreferencen dannes af databasen som `DH-` + seks cifre fra en sekvens.

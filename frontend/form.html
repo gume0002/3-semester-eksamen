@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gruppeforespørgsel – Danhostel</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Danhostel – gruppeforespørgsel</span>
+    <span class="demo-badge">Demoformular – brug kun fiktive oplysninger</span>
+  </header>
+  <main>
+    <form id="inquiry-form" class="card" novalidate>
+      <h1>Forespørgsel om overnatning for grupper</h1>
+      <p>Udfyld formularen én gang og vælg 1–3 Danhostels. Hvert valgt sted modtager forespørgslen og svarer dig direkte på e-mail.</p>
+
+      <fieldset>
+        <legend>Gruppe</legend>
+        <label>Gruppetype *
+          <select name="group_type" required>
+            <option value="">Vælg …</option>
+            <option value="lejrskole">Lejrskole</option>
+            <option value="sport">Sport</option>
+            <option value="gruppe">Gruppe</option>
+            <option value="moede_og_kursus">Møde og kursus</option>
+          </select>
+        </label>
+        <label>Gruppenavn * <input name="group_name" required maxlength="200"></label>
+        <label>Adresse * <input name="address" required maxlength="300" autocomplete="street-address"></label>
+        <div class="row">
+          <label>Postnummer * <input name="postal_code" required maxlength="20" autocomplete="postal-code"></label>
+          <label>By * <input name="city" required maxlength="100" autocomplete="address-level2"></label>
+          <label>Land * <input name="country" required maxlength="100" value="Danmark" autocomplete="country-name"></label>
+        </div>
+        <label>Telefon * <input name="phone" required maxlength="50" type="tel"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Gruppeleder</legend>
+        <label>Navn * <input name="leader_name" required maxlength="200" autocomplete="name"></label>
+        <div class="row">
+          <label>Mobil * <input name="leader_mobile" required maxlength="50" type="tel"></label>
+          <label>E-mail * <input name="leader_email" required maxlength="254" type="email" autocomplete="email"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Antal</legend>
+        <p class="hint">Antal personer i alt inkluderer gruppelederne. Mænd + kvinder må højst være antal personer.</p>
+        <div class="row">
+          <label>Personer i alt * <input name="people" required type="number" min="1" step="1"></label>
+          <label>Mænd * <input name="men" required type="number" min="0" step="1" value="0"></label>
+          <label>Kvinder * <input name="women" required type="number" min="0" step="1" value="0"></label>
+          <label>Gruppeledere * <input name="group_leaders" required type="number" min="0" step="1" value="0"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Ophold (mindst én overnatning)</legend>
+        <div class="row">
+          <label>Ankomst * <input name="arrival" required type="date"></label>
+          <label>Afrejse * <input name="departure" required type="date"></label>
+        </div>
+        <div class="row">
+          <label>Alternativ ankomst <input name="alternative_arrival" type="date"></label>
+          <label>Alternativ afrejse <input name="alternative_departure" type="date"></label>
+        </div>
+        <label>Forplejning * <input name="catering" required maxlength="1000" placeholder="Fx helpension, morgenmad, selvforplejning"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Øvrigt</legend>
+        <label>EAN-nummer <input name="ean" maxlength="30" inputmode="numeric"></label>
+        <label>Bemærkninger <textarea name="comments" maxlength="5000" rows="4"></textarea></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Vælg 1–3 Danhostels *</legend>
+        <label>Søg <input id="site-filter" type="search" placeholder="Skriv et bynavn"></label>
+        <p class="hint" id="site-count">0 af 3 valgt</p>
+        <div id="site-list" class="site-list" aria-live="polite">Henter steder …</div>
+      </fieldset>
+
+      <p id="form-error" class="error" role="alert"></p>
+      <button type="submit">Send forespørgsel</button>
+    </form>
+    <section id="receipt" class="card" hidden>
+      <h1>Tak – din forespørgsel er modtaget</h1>
+      <p id="receipt-text"></p>
+      <p>De valgte steder kontakter dig på den oplyste e-mail.</p>
+      <button type="button" id="new-inquiry" class="secondary">Send en ny forespørgsel</button>
+    </section>
+  </main>
+  <script type="module" src="js/form.js"></script>
+</body>
+</html>
