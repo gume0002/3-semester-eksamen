@@ -70,6 +70,18 @@ docker compose -p danhostel-test --env-file .env.test --profile test down -v   #
 Testprofilen har eget projektnavn, egen database og egne porte. Mailworkeren startes ikke i testprofilen;
 testene kalder workerens afsendelsesfunktion direkte, så resultaterne er deterministiske.
 
+Belastningsprøven (T060/T061, KR-004) springes over i den almindelige kørsel. Den nulstiller testdatabasen,
+indlæser 3.000 fiktive sager og kører 51 samtidige brugere i 2 minutters opvarmning + 10 minutters måling
+(ca. 13 minutter). Rå målinger og opsummering skrives til `test-results/performance/`:
+
+```bash
+mkdir -p test-results/performance
+docker compose -p danhostel-test --env-file .env.test --profile test run --rm \
+  -v "$PWD/test-results:/app/test-results" test pytest tests/performance --run-performance -s -q
+```
+
+Resultater: [validation/performance.md](validation/performance.md).
+
 Unit-tests kan også køres uden Docker: `cd backend && uv venv --python 3.12 .venv && uv pip install -r requirements-test.lock && .venv/bin/pytest ../tests/unit`.
 
 ## Nulstil demodata

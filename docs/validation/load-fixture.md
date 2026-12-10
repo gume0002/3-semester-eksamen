@@ -58,7 +58,7 @@ Konverteringen i dashboard og Tableau gengiver kun disse antagelser og er ikke e
 | Fuld suite i Docker-testprofilen | 183 passed |
 | Fuld fixture (kontrolfixture + 3.000 sager) i testdatabasen efter skiftet til services, sammenlignet med `analysis/tableau/systemets-csv.csv` | Alle 48 rækker fra fixturerne identiske (kun december 2026 med manuelle demosager adskiller sig) |
 
-## Mangler (T060 er ikke afkrydset)
+## Belastningsprøve
 
-- Belastningstesten `tests/performance/test_read_endpoints.py` med 51 samtidige brugere.
-- T061: måling og dokumentation af p95 pr. endpoint.
+Fixturen bruges af belastningstesten `tests/performance/test_read_endpoints.py` (51 samtidige brugere). Resultatet
+(T061) står i [performance.md](performance.md).
