@@ -95,6 +95,7 @@ def test_standardtilbud_sendes_med_et_klik(page, ticket, db):
     offer = page.locator("article.message.out", has_text="Tilbud på jeres ophold")
     offer.get_by_text("Sendt (modtaget af mailserveren)").wait_for(timeout=10_000)
     offer.get_by_text(re.compile("Standardtilbud \\(eksempelpriser\\)")).wait_for()
+    page.locator(".card .toolbar .badge", has_text="Sendt tilbud").wait_for()
 
     db.expire_all()
     sent = db.query(MailMessage).filter(MailMessage.kind == "offer", MailMessage.ticket_id == ticket.id).one()

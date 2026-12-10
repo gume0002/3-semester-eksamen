@@ -294,6 +294,15 @@
               ]
             },
             "description": ""
+          },
+          {
+            "name": "offer_sent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filtrér på om der er sendt tilbud, fx state=open&offer_sent=false for »Ny«."
           }
         ],
         "responses": {
@@ -1990,6 +1999,10 @@
               "unknown",
               "received"
             ]
+          },
+          "offer_sent": {
+            "type": "boolean",
+            "description": "Mindst ét tilbud er sendt (SMTP-accept). Kun til medlemmets visning (»Ny«/»Sendt tilbud« for åbne tickets); ændrer ikke ticketens tilstand. Tilføjet i styling-iterationen; skal godkendes af gruppen."
           }
         },
         "required": [
@@ -2003,7 +2016,8 @@
           "people",
           "arrival",
           "departure",
-          "source_mail_status"
+          "source_mail_status",
+          "offer_sent"
         ]
       },
       "TicketList": {
@@ -2086,6 +2100,10 @@
                 "type": "null"
               }
             ]
+          },
+          "offer_sent": {
+            "type": "boolean",
+            "description": "Mindst ét tilbud er sendt (SMTP-accept). Kun til medlemmets visning (»Ny«/»Sendt tilbud« for åbne tickets); ændrer ikke ticketens tilstand. Tilføjet i styling-iterationen; skal godkendes af gruppen."
           }
         },
         "required": [
@@ -2095,7 +2113,8 @@
           "version",
           "inquiry",
           "source_mail_status",
-          "booking"
+          "booking",
+          "offer_sent"
         ]
       },
       "MessageDraft": {

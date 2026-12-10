@@ -386,3 +386,39 @@ def test_dublet_og_reset_skaber_ikke_dubletter(client, db, esbjerg, transport):
     inbound = db.scalars(select(MailMessage).where(MailMessage.direction == "inbound")).all()
     assert len(inbound) == 1 and "Tak, det lyder godt" in inbound[0].text_body
     assert db.scalar(select(func.count()).select_from(MailboxReceipt)) == 3
+
+
+# --- Visningsstatus »Ny« / »Sendt tilbud« (styling-iterationen) -------------------------------
+
+
+def test_offer_sent_skifter_kun_ved_sendt_tilbud_og_aendrer_ikke_tilstanden(client, db, esbjerg, transport):
+    csrf, ticket_id = esbjerg
+
+    def summary():
+        return next(t for t in client.get("/api/member/tickets").json()["items"] if t["id"] == ticket_id)
+
+    assert summary()["offer_sent"] is False
+    # En kladde og et fejlet tilbud tæller ikke som sendt.
+    m = draft(client, csrf, ticket_id)
+    transport.outcome = SendOutcome("failed", "smtp_recipient_refused")
+    send(client, csrf, ticket_id, m["id"])
+    assert summary()["offer_sent"] is False
+    # Dialog er ikke et tilbud.
+    d = draft(client, csrf, ticket_id, kind="dialogue", subject="Spørgsmål")
+    transport.outcome = SendOutcome("sent")
+    send(client, csrf, ticket_id, d["id"])
+    assert summary()["offer_sent"] is False
+
+    send(client, csrf, ticket_id, m["id"])  # genforsøg lykkes
+    assert summary()["offer_sent"] is True
+    detail = client.get(f"/api/member/tickets/{ticket_id}").json()
+    assert detail["offer_sent"] is True and detail["state"] == "open"  # tilstanden er uændret
+
+    new = client.get("/api/member/tickets", params={"state": "open", "offer_sent": "false"}).json()
+    offered = client.get("/api/member/tickets", params={"state": "open", "offer_sent": "true"}).json()
+    assert (new["total"], offered["total"]) == (0, 1)
+
+    # Hovedkontoret får ingen oplysning om tilbud.
+    login_as(client, "hovedkontor@danhostel.dk")
+    hq = client.get("/api/hq/inquiries").json()["items"][0]
+    assert "offer_sent" not in str(hq) and {t["state"] for t in hq["tickets"]} == {"open"}

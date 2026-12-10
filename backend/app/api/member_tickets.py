@@ -52,7 +52,7 @@ def ticket_detail(db, site_id, ticket_id) -> TicketDetail:
     booking = ticket_service.booking_for(db, v.ticket.id)
     return TicketDetail(
         id=v.ticket.id, reference=v.ticket.reference, state=v.ticket.state, version=v.ticket.version,
-        inquiry=inquiry, source_mail_status=v.source_mail_status,
+        inquiry=inquiry, source_mail_status=v.source_mail_status, offer_sent=v.offer_sent,
         booking=booking_out(booking_service.booking_view(db, booking)) if booking else None,
     )
 
@@ -82,15 +82,16 @@ def list_own_tickets(
     page: Page = 1,
     page_size: PageSize = 50,
     state: Literal["open", "booked", "closed_without_booking", "cancelled"] | None = None,
+    offer_sent: Annotated[bool | None, Query(description="Filtrér på om der er sendt tilbud (fx state=open&offer_sent=false = »Ny«)")] = None,
 ) -> TicketList:
-    result = ticket_service.list_own(db, actor.member_site_id, state, page, page_size)
+    result = ticket_service.list_own(db, actor.member_site_id, state, page, page_size, offer_sent)
     return TicketList(
         items=[
             TicketSummary(
                 id=v.ticket.id, reference=v.ticket.reference, state=v.ticket.state, version=v.ticket.version,
                 received_at=v.inquiry.received_at, group_type=v.inquiry.group_type, group_name=v.inquiry.group_name,
                 people=v.inquiry.people, arrival=v.inquiry.arrival, departure=v.inquiry.departure,
-                source_mail_status=v.source_mail_status,
+                source_mail_status=v.source_mail_status, offer_sent=v.offer_sent,
             )
             for v in result.items
         ],

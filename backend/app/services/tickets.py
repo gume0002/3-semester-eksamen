@@ -23,6 +23,7 @@ class TicketView:
     ticket: Ticket
     inquiry: Inquiry
     source_mail_status: str
+    offer_sent: bool  # visning: »Ny« / »Sendt tilbud« for åbne tickets (ændrer ikke ticketens tilstand)
 
 
 @dataclass(frozen=True)
@@ -33,8 +34,9 @@ class Page:
     total: int
 
 
-def list_own(db: Session, site_id: uuid.UUID, state: str | None, page: int, page_size: int) -> Page:
-    rows, total = repo.list_for_site(db, site_id, state, page_size, (page - 1) * page_size)
+def list_own(db: Session, site_id: uuid.UUID, state: str | None, page: int, page_size: int,
+             offer_sent: bool | None = None) -> Page:
+    rows, total = repo.list_for_site(db, site_id, state, page_size, (page - 1) * page_size, offer_sent)
     return Page([TicketView(*r) for r in rows], page, page_size, total)
 
 

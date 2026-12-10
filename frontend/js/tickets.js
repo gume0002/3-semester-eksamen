@@ -17,6 +17,28 @@ export const TICKET_STATES = {
   cancelled: "Aflyst",
 };
 
+// Medlemmets visning af status. Åbne tickets deles i »Ny« og »Sendt tilbud« ud fra om der er sendt et tilbud;
+// ticketens egentlige tilstand (open/booked/…) er uændret, og hovedkontoret ser fortsat »Åben«.
+export function displayStatus(t) {
+  if (t.state === "open") return t.offer_sent ? { key: "offer_sent", label: "Sendt tilbud" } : { key: "new", label: "Ny" };
+  return { key: t.state, label: TICKET_STATES[t.state] };
+}
+
+const statusBadge = (t) => {
+  const s = displayStatus(t);
+  return el("span", { class: `badge state-${s.key}` }, s.label);
+};
+
+// Filtervalg i medlemmets liste → forespørgselsparametre
+const STATUS_FILTERS = {
+  "": { label: "Alle", params: {} },
+  new: { label: "Ny", params: { state: "open", offer_sent: "false" } },
+  offer_sent: { label: "Sendt tilbud", params: { state: "open", offer_sent: "true" } },
+  closed_without_booking: { label: "Afsluttet uden booking", params: { state: "closed_without_booking" } },
+  booked: { label: "Booket", params: { state: "booked" } },
+  cancelled: { label: "Aflyst", params: { state: "cancelled" } },
+};
+
 export const MAIL_STATUS = {
   draft: "Kladde",
   pending: "Afventer afsendelse",
@@ -46,8 +68,9 @@ async function siteName(siteId) {
   return siteNames[siteId] ?? "Medlemssted";
 }
 
-async function countByState(state) {
-  return (await api(`/api/member/tickets?state=${state}&page_size=1`)).total;
+async function countFor(filterKey) {
+  const params = new URLSearchParams({ ...STATUS_FILTERS[filterKey].params, page_size: 1 });
+  return (await api(`/api/member/tickets?${params}`)).total;
 }
 
 function stat(label, value) {
@@ -56,11 +79,11 @@ function stat(label, value) {
 
 // Velkomst med stedets navn, et generisk billede og et par nøgletal (»dashboard-præg«).
 async function memberHero(session) {
-  const [name, open, booked, closed] = await Promise.all([
+  const [name, fresh, offered, booked] = await Promise.all([
     siteName(session.actor.member_site_id),
-    countByState("open"),
-    countByState("booked"),
-    countByState("closed_without_booking"),
+    countFor("new"),
+    countFor("offer_sent"),
+    countFor("booked"),
   ]);
   return el(
     "section",
@@ -71,13 +94,12 @@ async function memberHero(session) {
       el("h1", {}, name),
       el("p", { class: "hint" }, "Jeres gruppeforespørgsler, dialog og bookinger samlet ét sted."),
     ),
-    el("div", { class: "hero-stats" }, stat("Åbne", open), stat("Booket", booked), stat("Afsluttet uden booking", closed)),
+    el("div", { class: "hero-stats" }, stat("Ny", fresh), stat("Sendt tilbud", offered), stat("Booket", booked)),
   );
 }
 
 export async function renderTicketList(main, { page = 1, state = "" } = {}, session = null) {
-  const query = new URLSearchParams({ page, page_size: PAGE_SIZE });
-  if (state) query.set("state", state);
+  const query = new URLSearchParams({ page, page_size: PAGE_SIZE, ...(STATUS_FILTERS[state] ?? STATUS_FILTERS[""]).params });
   const [data, hero] = await Promise.all([
     api(`/api/member/tickets?${query}`),
     session ? memberHero(session) : Promise.resolve(""),
@@ -89,8 +111,7 @@ export async function renderTicketList(main, { page = 1, state = "" } = {}, sess
   const filter = el(
     "select",
     { "aria-label": "Filtrér efter status" },
-    el("option", { value: "" }, "Alle"),
-    ...Object.entries(TICKET_STATES).map(([v, label]) => el("option", { value: v }, label)),
+    ...Object.entries(STATUS_FILTERS).map(([v, f]) => el("option", { value: v }, f.label)),
   );
   filter.value = state;
   filter.addEventListener("change", () => window.dispatchEvent(new CustomEvent("tickets:filter", { detail: filter.value })));
@@ -128,7 +149,7 @@ export async function renderTicketList(main, { page = 1, state = "" } = {}, sess
       el("td", {}, el("span", { class: "group-name" }, t.group_name), el("span", { class: "group-type" }, GROUP_TYPES[t.group_type])),
       el("td", { class: "num" }, t.people),
       el("td", { class: "nowrap" }, `${shortDate(t.arrival)} – ${shortDate(t.departure)}`),
-      el("td", {}, el("span", { class: `badge state-${t.state}` }, TICKET_STATES[t.state])),
+      el("td", {}, statusBadge(t)),
     );
     box.addEventListener("change", () => toggle(t, row, box, dot));
     // Klik på rækken (men ikke på linket) vælger også ticketen.
@@ -270,6 +291,7 @@ export async function renderTicketDetail(main, ticketId, session = null) {
       const sent = await sendStandardOffer(t, name);
       if (sent.status === "sent") {
         actionStatus.textContent = `Standardtilbuddet er sendt til ${t.inquiry.leader_email}.`;
+        main.querySelector(".card .toolbar .badge")?.replaceWith(statusBadge({ ...t, offer_sent: true }));
       } else {
         actionStatus.classList.add("error");
         actionStatus.textContent = `Standardtilbuddet er gemt, men afsendelsen gik ikke igennem: ${MAIL_STATUS[sent.status]}. Se mailhistorikken.`;
@@ -290,7 +312,7 @@ export async function renderTicketDetail(main, ticketId, session = null) {
         "div",
         { class: "toolbar" },
         el("h1", {}, `Ticket ${t.reference}`),
-        el("span", { class: `badge state-${t.state}` }, TICKET_STATES[t.state]),
+        statusBadge(t),
       ),
       el("div", { class: "ticket-actions" }, offerButton, writeButton),
       actionStatus,

@@ -214,8 +214,9 @@ table.tickets { width: 100%; border-collapse: collapse; font-size: var(--fs-sm);
 
 /* --- Badges ------------------------------------------------------------------------ */
 .badge { display: inline-block; font-size: var(--fs-xs); font-weight: var(--fw-regular); line-height: 1.4; white-space: nowrap; background: var(--himmel-blaa-lys); color: var(--svale-sort); padding: 0.15rem 0.65rem; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(50 58 56 / 0.1); }
-.tickets .badge { white-space: normal; }
-.badge.state-open { background: var(--himmel-blaa-lys); }
+.tickets .badge { white-space: normal; border-radius: 8px; min-width: 6.5rem; max-width: 9.5rem; text-align: center; }
+.badge.state-open, .badge.state-new { background: var(--himmel-blaa-lys); }
+.badge.state-offer_sent { background: rgb(73 125 146 / 0.18); }
 .badge.state-booked { background: var(--stoev-groen-lys); }
 .badge.state-closed_without_booking { background: var(--varm-ler-lys); }
 .badge.state-cancelled { background: var(--daggry-rosa-lys); }

@@ -32,6 +32,8 @@ class TicketSummary(StrictModel):
     arrival: date
     departure: date
     source_mail_status: MailStatus
+    offer_sent: bool = Field(description="Mindst ét tilbud er sendt (SMTP-accept). Kun til medlemmets visning "
+                                         "(»Ny«/»Sendt tilbud«); ændrer ikke ticketens tilstand.")
 
 
 class TicketList(StrictModel):
@@ -99,6 +101,7 @@ class TicketDetail(StrictModel):
     version: int = Field(ge=1)
     inquiry: MemberInquiry
     source_mail_status: MailStatus
+    offer_sent: bool
     booking: Booking | None
 
 
