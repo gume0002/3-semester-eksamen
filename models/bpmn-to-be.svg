@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3140" height="1130" viewBox="0 0 3140 1130">
+<defs><marker id="seq" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#555555" stroke-width="1.4"/></marker><marker id="msgend" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#555555" stroke-width="1.4"/></marker><marker id="msgstart" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.6" fill="#fff" stroke="#555555" stroke-width="1.3"/></marker><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#CFCFCF"/></pattern></defs>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="600" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="20" y="38.0">BPMN TO-BE – Gruppeforespørgsel med fælles system</tspan></text>
+<rect x="20" y="80" width="58" height="230" rx="2" fill="#1E1E1E"/>
+<g transform="rotate(-90 49 195.0)">
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#fff" text-anchor="middle" dominant-baseline="central"><tspan x="49" y="195.0">Gæst/kunde</tspan></text>
+</g>
+<rect x="94" y="80" width="3026" height="230" fill="#F6C9C2"/>
+<rect x="94" y="80" width="168" height="230" fill="#E1553A"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#fff" text-anchor="middle" dominant-baseline="central"><tspan x="178" y="184.6">Kunde /</tspan><tspan x="178" y="205.4">Gruppearrangør</tspan></text>
+<rect x="20" y="350" width="58" height="310" rx="2" fill="#1E1E1E"/>
+<g transform="rotate(-90 49 505.0)">
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#fff" text-anchor="middle" dominant-baseline="central"><tspan x="49" y="505.0">Hovedkontor</tspan></text>
+</g>
+<rect x="94" y="350" width="3026" height="180" fill="#FFFFFF"/>
+<rect x="94" y="350" width="168" height="180" fill="#D9D9D9"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="178" y="440.0">System</tspan></text>
+<rect x="94" y="530" width="3026" height="130" fill="#C6E0F8"/>
+<rect x="94" y="530" width="168" height="130" fill="#4A9AF0"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#fff" text-anchor="middle" dominant-baseline="central"><tspan x="178" y="584.6">Danhostels</tspan><tspan x="178" y="605.4">hovedkontor</tspan></text>
+<line x1="94" y1="530" x2="3120" y2="530" stroke="#F5F5F5" stroke-width="6"/>
+<rect x="20" y="700" width="58" height="300" rx="2" fill="#1E1E1E"/>
+<g transform="rotate(-90 49 850.0)">
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#fff" text-anchor="middle" dominant-baseline="central"><tspan x="49" y="839.6">Det enkelte</tspan><tspan x="49" y="860.4">medlem</tspan></text>
+</g>
+<rect x="94" y="700" width="3026" height="300" fill="#DDCCF6"/>
+<rect x="94" y="700" width="168" height="300" fill="#8B4CF0"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#fff" text-anchor="middle" dominant-baseline="central"><tspan x="178" y="850.0">Medlem</tspan></text>
+<path d="M485 217.0 L485 428" fill="none" stroke="#555555" stroke-width="1.4" stroke-dasharray="7 5" marker-start="url(#msgstart)" marker-end="url(#msgend)"/>
+<path d="M990 462 L990 808" fill="none" stroke="#555555" stroke-width="1.4" stroke-dasharray="7 5" marker-start="url(#msgstart)" marker-end="url(#msgend)"/>
+<path d="M1435 798.0 L1435 462" fill="none" stroke="#555555" stroke-width="1.4" stroke-dasharray="7 5" marker-start="url(#msgstart)" marker-end="url(#msgend)"/>
+<path d="M1575 418.0 L1575 217.0" fill="none" stroke="#555555" stroke-width="1.4" stroke-dasharray="7 5" marker-start="url(#msgstart)" marker-end="url(#msgend)"/>
+<path d="M1875 217.0 L1875 808" fill="none" stroke="#555555" stroke-width="1.4" stroke-dasharray="7 5" marker-start="url(#msgstart)" marker-end="url(#msgend)"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#444" text-anchor="start" dominant-baseline="central"><tspan x="1885" y="683.5">svaret samles</tspan><tspan x="1885" y="696.5">automatisk på ticketen</tspan></text>
+<path d="M2310 798.0 L2310 462" fill="none" stroke="#555555" stroke-width="1.4" stroke-dasharray="7 5" marker-start="url(#msgstart)" marker-end="url(#msgend)"/>
+<path d="M2395 952.0 L2395 978 L2570 978 L2570 680 L2340 680 L2340 462" fill="none" stroke="#555555" stroke-width="1.4" stroke-dasharray="7 5" marker-start="url(#msgstart)" marker-end="url(#msgend)"/>
+<path d="M2815 418.0 L2815 217.0" fill="none" stroke="#555555" stroke-width="1.4" stroke-dasharray="7 5" marker-start="url(#msgstart)" marker-end="url(#msgend)"/>
+<circle cx="330" cy="190" r="17" fill="#fff" stroke="#1E1E1E" stroke-width="1.5"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="330" y="158.0">Event start</tspan></text>
+<path d="M347 190 L400 190" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<rect x="400" y="163.0" width="170" height="54" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<g fill="none" stroke="#1E1E1E" stroke-width="1.1"><circle cx="412" cy="172.0" r="3"/><path d="M406 181.0 q0 -6 6 -6 q6 0 6 6 z"/></g>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="485.0" y="184.5">Udfylder forespørgsel</tspan><tspan x="485.0" y="199.5">og vælger 1–3 Danhostels</tspan></text>
+<path d="M570 190 L1490 190" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<rect x="1490" y="163.0" width="170" height="54" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<rect x="1496" y="169.0" width="13" height="9" fill="#fff" stroke="#1E1E1E" stroke-width="1"/><path d="M1496 169.0 L1502.5 174.4 L1509 169.0" fill="none" stroke="#1E1E1E" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1575.0" y="192.0">Modtager tilbud</tspan></text>
+<path d="M1660 190 L1709 190" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<path d="M1730 169 L1751 190 L1730 211 L1709 190 Z" fill="#fff" stroke="#1E1E1E" stroke-width="1.8"/><path d="M1723 183 L1737 197 M1737 183 L1723 197" stroke="#1E1E1E" stroke-width="2"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1730" y="156.0">Accepterer tilbud?</tspan></text>
+<path d="M1751 190 L1790 190" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1770" y="176.0">Ja</tspan></text>
+<rect x="1790" y="163.0" width="170" height="54" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<rect x="1796" y="169.0" width="13" height="9" fill="#1E1E1E"/><path d="M1796 169.0 L1802.5 174.4 L1809 169.0" fill="none" stroke="#fff" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1875.0" y="184.5">Sender accept af tilbud</tspan><tspan x="1875.0" y="199.5">(svarer på mailen)</tspan></text>
+<path d="M1960 190 L2730 190" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<rect x="2730" y="163.0" width="170" height="54" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<rect x="2736" y="169.0" width="13" height="9" fill="#fff" stroke="#1E1E1E" stroke-width="1"/><path d="M2736 169.0 L2742.5 174.4 L2749 169.0" fill="none" stroke="#1E1E1E" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="2815.0" y="184.5">Modtager</tspan><tspan x="2815.0" y="199.5">bookingbekræftelse</tspan></text>
+<path d="M2900 190 L2968 190" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<circle cx="2985" cy="190" r="15" fill="#fff" stroke="#1E1E1E" stroke-width="4"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="2985" y="218.0">Booking gennemført</tspan></text>
+<path d="M1730 211 L1730 265 L1792 265" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1650" y="265.0">Nej / intet svar</tspan></text>
+<circle cx="1808" cy="265" r="15" fill="#fff" stroke="#1E1E1E" stroke-width="4"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="1832" y="265.0">Afslag</tspan></text>
+<circle cx="485" cy="445" r="17" fill="#fff" stroke="#1E1E1E" stroke-width="1.5"/>
+<rect x="478.5" y="440.5" width="13" height="9" fill="#fff" stroke="#1E1E1E" stroke-width="1"/><path d="M478.5 440.5 L485.0 445.9 L491.5 440.5" fill="none" stroke="#1E1E1E" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="485" y="477.9">Forespørgsel</tspan><tspan x="485" y="492.2">modtaget</tspan></text>
+<path d="M502 445 L560 445" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<rect x="560" y="418.0" width="165" height="54" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<g stroke="#1E1E1E" stroke-width="2"><line x1="572" y1="422.5" x2="572" y2="435.5" transform="rotate(0 572 429.0)"/><line x1="572" y1="422.5" x2="572" y2="435.5" transform="rotate(45 572 429.0)"/><line x1="572" y1="422.5" x2="572" y2="435.5" transform="rotate(90 572 429.0)"/><line x1="572" y1="422.5" x2="572" y2="435.5" transform="rotate(135 572 429.0)"/></g><circle cx="572" cy="429.0" r="4.3" fill="#fff" stroke="#1E1E1E" stroke-width="1.1"/><circle cx="572" cy="429.0" r="1.6" fill="none" stroke="#1E1E1E" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="642.5" y="439.5">Gemmer forespørgsel</tspan><tspan x="642.5" y="454.5">i fælles database</tspan></text>
+<path d="M725 445 L770 445" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<rect x="770" y="418.0" width="175" height="54" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<g stroke="#1E1E1E" stroke-width="2"><line x1="782" y1="422.5" x2="782" y2="435.5" transform="rotate(0 782 429.0)"/><line x1="782" y1="422.5" x2="782" y2="435.5" transform="rotate(45 782 429.0)"/><line x1="782" y1="422.5" x2="782" y2="435.5" transform="rotate(90 782 429.0)"/><line x1="782" y1="422.5" x2="782" y2="435.5" transform="rotate(135 782 429.0)"/></g><circle cx="782" cy="429.0" r="4.3" fill="#fff" stroke="#1E1E1E" stroke-width="1.1"/><circle cx="782" cy="429.0" r="1.6" fill="none" stroke="#1E1E1E" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="857.5" y="432.7">Opretter én ticket pr.</tspan><tspan x="857.5" y="447.0">valgt sted og mailer</tspan><tspan x="857.5" y="461.3">stedet</tspan></text>
+<path d="M945 445 L973 445" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<circle cx="990" cy="445" r="17" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/><circle cx="990" cy="445" r="13.5" fill="none" stroke="#1E1E1E" stroke-width="1.3"/>
+<rect x="983.5" y="440.5" width="13" height="9" fill="#1E1E1E"/><path d="M983.5 440.5 L990.0 445.9 L996.5 440.5" fill="none" stroke="#fff" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="990" y="415.0">Ticket sendt</tspan></text>
+<path d="M1007 445 L1418 445" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<circle cx="1435" cy="445" r="17" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/><circle cx="1435" cy="445" r="13.5" fill="none" stroke="#1E1E1E" stroke-width="1.3"/>
+<rect x="1428.5" y="440.5" width="13" height="9" fill="#fff" stroke="#1E1E1E" stroke-width="1"/><path d="M1428.5 440.5 L1435.0 445.9 L1441.5 440.5" fill="none" stroke="#1E1E1E" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1435" y="415.0">Tilbud fra medlem</tspan></text>
+<path d="M1452 445 L1490 445" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<rect x="1490" y="418.0" width="170" height="54" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<rect x="1496" y="424.0" width="13" height="9" fill="#1E1E1E"/><path d="M1496 424.0 L1502.5 429.4 L1509 424.0" fill="none" stroke="#fff" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1575.0" y="439.5">Sender tilbud til kunden</tspan><tspan x="1575.0" y="454.5">· status: Sendt tilbud</tspan></text>
+<path d="M1660 445 L2308 445" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<circle cx="2325" cy="445" r="17" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/><circle cx="2325" cy="445" r="13.5" fill="none" stroke="#1E1E1E" stroke-width="1.3"/>
+<rect x="2318.5" y="440.5" width="13" height="9" fill="#fff" stroke="#1E1E1E" stroke-width="1"/><path d="M2318.5 440.5 L2325.0 445.9 L2331.5 440.5" fill="none" stroke="#1E1E1E" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="2236" y="477.0">Udfald fra medlem</tspan></text>
+<path d="M2342 445 L2390 445" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<rect x="2390" y="414" width="210" height="62" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<g stroke="#1E1E1E" stroke-width="2"><line x1="2402" y1="418.5" x2="2402" y2="431.5" transform="rotate(0 2402 425)"/><line x1="2402" y1="418.5" x2="2402" y2="431.5" transform="rotate(45 2402 425)"/><line x1="2402" y1="418.5" x2="2402" y2="431.5" transform="rotate(90 2402 425)"/><line x1="2402" y1="418.5" x2="2402" y2="431.5" transform="rotate(135 2402 425)"/></g><circle cx="2402" cy="425" r="4.3" fill="#fff" stroke="#1E1E1E" stroke-width="1.1"/><circle cx="2402" cy="425" r="1.6" fill="none" stroke="#1E1E1E" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="2495.0" y="432.7">Registrerer udfald · lukker</tspan><tspan x="2495.0" y="447.0">øvrige steders tickets ved</tspan><tspan x="2495.0" y="461.3">booking · opdaterer dashboard</tspan></text>
+<path d="M2482.0 363 v22 a13.0 5 0 0 0 26 0 v-22" fill="#fff" stroke="#1E1E1E" stroke-width="1.4"/><ellipse cx="2495" cy="363" rx="13.0" ry="5" fill="#fff" stroke="#1E1E1E" stroke-width="1.4"/><path d="M2482.0 368 a13.0 5 0 0 0 26 0 M2482.0 373 a13.0 5 0 0 0 26 0" fill="none" stroke="#1E1E1E" stroke-width="1.2"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9" font-weight="400" fill="#1E1E1E" text-anchor="end" dominant-baseline="central"><tspan x="2471" y="374.0">Fælles database</tspan></text>
+<path d="M2495 390 L2495 414" fill="none" stroke="#1E1E1E" stroke-width="2.2" stroke-dasharray="2 3"/>
+<path d="M2600 445 L2649 445" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<path d="M2670 424 L2691 445 L2670 466 L2649 445 Z" fill="#fff" stroke="#1E1E1E" stroke-width="1.8"/><path d="M2663 438 L2677 452 M2677 438 L2663 452" stroke="#1E1E1E" stroke-width="2"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="2670" y="411.0">Booket?</tspan></text>
+<path d="M2691 445 L2730 445" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="2710" y="431.0">Ja</tspan></text>
+<rect x="2730" y="418.0" width="170" height="54" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<rect x="2736" y="424.0" width="13" height="9" fill="#1E1E1E"/><path d="M2736 424.0 L2742.5 429.4 L2749 424.0" fill="none" stroke="#fff" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="2815.0" y="439.5">Sender</tspan><tspan x="2815.0" y="454.5">bookingbekræftelse</tspan></text>
+<path d="M2900 445 L2968 445" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<circle cx="2985" cy="445" r="15" fill="#fff" stroke="#1E1E1E" stroke-width="4"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="2985" y="473.0">Booket</tspan></text>
+<path d="M2670 466 L2670 497 L2700 497" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="2655" y="485.0">Nej</tspan></text>
+<circle cx="2716" cy="497" r="15" fill="#fff" stroke="#1E1E1E" stroke-width="4"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="2738" y="497.0">Afsluttet uden booking</tspan></text>
+<path d="M627.0 584 v22 a13.0 5 0 0 0 26 0 v-22" fill="#fff" stroke="#1E1E1E" stroke-width="1.4"/><ellipse cx="640" cy="584" rx="13.0" ry="5" fill="#fff" stroke="#1E1E1E" stroke-width="1.4"/><path d="M627.0 589 a13.0 5 0 0 0 26 0 M627.0 594 a13.0 5 0 0 0 26 0" fill="none" stroke="#1E1E1E" stroke-width="1.2"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9" font-weight="400" fill="#1E1E1E" text-anchor="end" dominant-baseline="central"><tspan x="618" y="595.0">Fælles database</tspan></text>
+<path d="M640 472.0 L640 579" fill="none" stroke="#1E1E1E" stroke-width="2.2" stroke-dasharray="2 3"/>
+<rect x="720" y="568.0" width="190" height="54" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<g fill="none" stroke="#1E1E1E" stroke-width="1.1"><circle cx="732" cy="577.0" r="3"/><path d="M726 586.0 q0 -6 6 -6 q6 0 6 6 z"/></g>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="815.0" y="589.5">Følger forespørgsler, status</tspan><tspan x="815.0" y="604.5">og bookinger i dashboard</tspan></text>
+<path d="M720 595 L653 595" fill="none" stroke="#1E1E1E" stroke-width="2.2" stroke-dasharray="2 3"/>
+<path d="M1074 569 H1060 V621 H1074" fill="none" stroke="#1E1E1E" stroke-width="1.2"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#333" text-anchor="start" dominant-baseline="central"><tspan x="1070" y="587.9">Ingen manuel fordeling,</tspan><tspan x="1070" y="602.1">videresendelse eller Excel</tspan></text>
+<circle cx="990" cy="825" r="17" fill="#fff" stroke="#1E1E1E" stroke-width="1.5"/>
+<rect x="983.5" y="820.5" width="13" height="9" fill="#fff" stroke="#1E1E1E" stroke-width="1"/><path d="M983.5 820.5 L990.0 825.9 L996.5 820.5" fill="none" stroke="#1E1E1E" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="990" y="859.0">Ticket modtaget</tspan></text>
+<path d="M1007 825 L1040 825" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<rect x="1040" y="798.0" width="185" height="54" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<g fill="none" stroke="#1E1E1E" stroke-width="1.1"><circle cx="1052" cy="807.0" r="3"/><path d="M1046 816.0 q0 -6 6 -6 q6 0 6 6 z"/></g>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1132.5" y="819.5">Undersøger ledig kapacitet</tspan><tspan x="1132.5" y="834.5">i ticketens kalender</tspan></text>
+<path d="M1225 825 L1269 825" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<path d="M1290 804 L1311 825 L1290 846 L1269 825 Z" fill="#fff" stroke="#1E1E1E" stroke-width="1.8"/><path d="M1283 818 L1297 832 M1297 818 L1283 832" stroke="#1E1E1E" stroke-width="2"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1290" y="791.0">Ledig kapacitet?</tspan></text>
+<path d="M1311 825 L1350 825" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1330" y="811.0">Ja</tspan></text>
+<rect x="1350" y="798.0" width="170" height="54" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<g fill="none" stroke="#1E1E1E" stroke-width="1.1"><circle cx="1362" cy="807.0" r="3"/><path d="M1356 816.0 q0 -6 6 -6 q6 0 6 6 z"/></g>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1435.0" y="819.5">Udarbejder og sender</tspan><tspan x="1435.0" y="834.5">tilbud via systemet</tspan></text>
+<path d="M1520 825 L1858 825" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<circle cx="1875" cy="825" r="17" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/><circle cx="1875" cy="825" r="13.5" fill="none" stroke="#1E1E1E" stroke-width="1.3"/>
+<rect x="1868.5" y="820.5" width="13" height="9" fill="#fff" stroke="#1E1E1E" stroke-width="1"/><path d="M1868.5 820.5 L1875.0 825.9 L1881.5 820.5" fill="none" stroke="#1E1E1E" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1875" y="857.0">Svar fra kunde</tspan></text>
+<path d="M1892 825 L1939 825" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<path d="M1960 804 L1981 825 L1960 846 L1939 825 Z" fill="#fff" stroke="#1E1E1E" stroke-width="1.8"/><path d="M1953 818 L1967 832 M1967 818 L1953 832" stroke="#1E1E1E" stroke-width="2"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1960" y="791.0">Accepteret?</tspan></text>
+<path d="M1981 825 L2020 825" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="2000" y="811.0">Ja</tspan></text>
+<rect x="2020" y="798.0" width="170" height="54" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<g fill="none" stroke="#1E1E1E" stroke-width="1.1"><circle cx="2032" cy="807.0" r="3"/><path d="M2026 816.0 q0 -6 6 -6 q6 0 6 6 z"/></g>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="2105.0" y="819.5">Registrerer booking i</tspan><tspan x="2105.0" y="834.5">eget bookingsystem</tspan></text>
+<path d="M2092.0 727 v22 a13.0 5 0 0 0 26 0 v-22" fill="#fff" stroke="#1E1E1E" stroke-width="1.4"/><ellipse cx="2105" cy="727" rx="13.0" ry="5" fill="#fff" stroke="#1E1E1E" stroke-width="1.4"/><path d="M2092.0 732 a13.0 5 0 0 0 26 0 M2092.0 737 a13.0 5 0 0 0 26 0" fill="none" stroke="#1E1E1E" stroke-width="1.2"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9" font-weight="400" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="2128" y="732.1">Medlemmets eget bookingsystem</tspan><tspan x="2128" y="743.9">(officiel registrering)</tspan></text>
+<path d="M2105 754 L2105 798.0" fill="none" stroke="#1E1E1E" stroke-width="2.2" stroke-dasharray="2 3"/>
+<path d="M2190 825 L2240 825" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<rect x="2240" y="798.0" width="170" height="54" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<g fill="none" stroke="#1E1E1E" stroke-width="1.1"><circle cx="2252" cy="807.0" r="3"/><path d="M2246 816.0 q0 -6 6 -6 q6 0 6 6 z"/></g>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="2325.0" y="819.5">Markerer ticketen som</tspan><tspan x="2325.0" y="834.5">booket · status: Booket</tspan></text>
+<path d="M2410 825 L2463 825" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<circle cx="2480" cy="825" r="15" fill="#fff" stroke="#1E1E1E" stroke-width="4"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="2502" y="825.0">Booking gennemført</tspan></text>
+<path d="M1290 846 L1290 925 L2240 925" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1275" y="875.0">Nej</tspan></text>
+<path d="M1960 846 L1960 925" fill="none" stroke="#555555" stroke-width="1.4"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="1945" y="875.0">Nej</tspan></text>
+<rect x="2240" y="898.0" width="170" height="54" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<g fill="none" stroke="#1E1E1E" stroke-width="1.1"><circle cx="2252" cy="907.0" r="3"/><path d="M2246 916.0 q0 -6 6 -6 q6 0 6 6 z"/></g>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="2325.0" y="912.7">Afslutter forespørgsel</tspan><tspan x="2325.0" y="927.0">uden booking · status:</tspan><tspan x="2325.0" y="941.3">Afsluttet uden booking</tspan></text>
+<path d="M2410 925 L2463 925" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<circle cx="2480" cy="925" r="15" fill="#fff" stroke="#1E1E1E" stroke-width="4"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="2502" y="917.9">Booking ikke</tspan><tspan x="2502" y="932.1">gennemført</tspan></text>
+<rect x="20" y="1036" width="3100" height="98" rx="6" fill="#fff" stroke="#BDBDBD"/>
+<rect x="44" y="1054" width="34" height="26" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<g fill="none" stroke="#1E1E1E" stroke-width="1.1"><circle cx="56" cy="1063" r="3"/><path d="M50 1072 q0 -6 6 -6 q6 0 6 6 z"/></g>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="61.0" y="1069.0"></tspan></text>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="88" y="1067.0">Brugeropgave</tspan></text>
+<rect x="219" y="1054" width="34" height="26" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<g stroke="#1E1E1E" stroke-width="2"><line x1="231" y1="1058.5" x2="231" y2="1071.5" transform="rotate(0 231 1065)"/><line x1="231" y1="1058.5" x2="231" y2="1071.5" transform="rotate(45 231 1065)"/><line x1="231" y1="1058.5" x2="231" y2="1071.5" transform="rotate(90 231 1065)"/><line x1="231" y1="1058.5" x2="231" y2="1071.5" transform="rotate(135 231 1065)"/></g><circle cx="231" cy="1065" r="4.3" fill="#fff" stroke="#1E1E1E" stroke-width="1.1"/><circle cx="231" cy="1065" r="1.6" fill="none" stroke="#1E1E1E" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="236.0" y="1069.0"></tspan></text>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="263" y="1067.0">Systemopgave</tspan></text>
+<rect x="394" y="1054" width="34" height="26" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<rect x="400" y="1060" width="13" height="9" fill="#1E1E1E"/><path d="M400 1060 L406.5 1065.4 L413 1060" fill="none" stroke="#fff" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="411.0" y="1069.0"></tspan></text>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="438" y="1067.0">Send-opgave</tspan></text>
+<rect x="569" y="1054" width="34" height="26" rx="3" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/>
+<rect x="575" y="1060" width="13" height="9" fill="#fff" stroke="#1E1E1E" stroke-width="1"/><path d="M575 1060 L581.5 1065.4 L588 1060" fill="none" stroke="#1E1E1E" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1E1E1E" text-anchor="middle" dominant-baseline="central"><tspan x="586.0" y="1069.0"></tspan></text>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="613" y="1067.0">Modtag-opgave</tspan></text>
+<path d="M744 1067 L790 1067" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#seq)"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="800" y="1067.0">Sekvensflow</tspan></text>
+<path d="M909 1067 L955 1067" fill="none" stroke="#555555" stroke-width="1.4" stroke-dasharray="7 5" marker-start="url(#msgstart)" marker-end="url(#msgend)"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="965" y="1067.0">Beskedflow (mellem pools)</tspan></text>
+<path d="M1154 1067 L1200 1067" fill="none" stroke="#1E1E1E" stroke-width="2.2" stroke-dasharray="2 3"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="1210" y="1067.0">Dataassociation</tspan></text>
+<path d="M1349 1046 L1370 1067 L1349 1088 L1328 1067 Z" fill="#fff" stroke="#1E1E1E" stroke-width="1.8"/><path d="M1342 1060 L1356 1074 M1356 1060 L1342 1074" stroke="#1E1E1E" stroke-width="2"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="1379" y="1067.0">Eksklusiv gateway</tspan></text>
+<circle cx="1537" cy="1067" r="17" fill="#fff" stroke="#1E1E1E" stroke-width="1.3"/><circle cx="1537" cy="1067" r="13.5" fill="none" stroke="#1E1E1E" stroke-width="1.3"/>
+<rect x="1530.5" y="1062.5" width="13" height="9" fill="#fff" stroke="#1E1E1E" stroke-width="1"/><path d="M1530.5 1062.5 L1537.0 1067.9 L1543.5 1062.5" fill="none" stroke="#1E1E1E" stroke-width="1"/>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1E1E1E" text-anchor="start" dominant-baseline="central"><tspan x="1563" y="1067.0">Besked modtages/sendes</tspan></text>
+<text font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#333" text-anchor="start" dominant-baseline="central"><tspan x="44" y="1106.0">Ændringer fra AS-IS: valg af 1–3 Danhostels er obligatorisk · én ticket pr. valgt sted uden manuel fordeling eller Excel · tilbud og kundesvar samles på ticketen · bookingen registreres officielt kun i medlemmets eget bookingsystem, ticketen markeres som booket · systemet sender bookingbekræftelsen og lukker de øvrige steders tickets · både booking og afslag registreres, så konverteringsraten kan beregnes</tspan></text>
+</svg>

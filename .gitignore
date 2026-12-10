@@ -21,6 +21,11 @@ playwright-report/
 *.dump
 backups/
 
+# Tableau: låsefiler og backup, som Tableau laver, mens en projektmappe er åben
+*.twbr
+~*.twb
+*.twb~
+
 # Editor
 .vscode/
 .idea/
