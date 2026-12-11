@@ -20,15 +20,48 @@ sammenhængende. Den indeholder kun tællere: ingen navne, kontaktoplysninger, m
 
 En CSV er et øjebliksbillede. Nye data kræver et nyt udtræk og »Refresh« i Tableau (dashboardet i appen opdaterer selv hvert 30. sekund).
 
-## 2. Import i Tableau
+## 2. Projektmappen
+
+[`tableau/Danhostel-analyse.twb`](tableau/Danhostel-analyse.twb) læser den faste fil `tableau/systemets-csv.csv`.
+Opdatering: hent CSV'en fra dashboardet, gem den som `analysis/tableau/systemets-csv.csv` (erstat), og vælg
+**Data → Systemets CSV (fiktive demodata) → Extract → Refresh**.
+
+Projektmappen bruger relative stier: CSV'en og extractet (`systemets-csv.hyper`) skal ligge i samme mappe som
+`Danhostel-analyse.twb`. Så kan alle i gruppen åbne den fra deres egen kopi af repoet. Udgiv aldrig til Tableau
+Public. I Tableau Public betyder **Cmd+S / Save to Tableau Public** netop at udgive, så luk login-vinduet, hvis det
+dukker op. Er projektmappen ændret og gemt i Tableau, så tjek før commit, at der ikke er kommet en fuld sti ind:
+`grep -n "/Users/" analysis/tableau/Danhostel-analyse.twb` skal ikke give noget.
+
+Dashboardet **Gruppeforespørgsler** følger Danhostels designguide: Asul til overskrifter, Readex Pro til tekst,
+nøgletal på Svale-sort med etiketter i Varm ler, og baggrund i en lys Varm ler. Hver gruppetype har sin egen
+brandfarve, den samme i alle grafer: Lejrskole = Havblå, Gruppe = Lerrød, Sport = Støvgrøn, Møde og kursus =
+Himmelblå. Farverne er gjort lidt lysere eller mørkere end i guiden, så de også kan skelnes af farveblinde
+(mindste ΔE 11,8 ved protan, deutan og tritan, mindst 15,9 ved normalt syn). Gruppetypen står desuden altid som
+tekst, så farven er aldrig eneste kendetegn. Graferne er valgt efter reglerne for datavisualisering:
+
+| Del | Form | Hvorfor |
+|---|---|---|
+| Nøgletal | Fire tal: forespørgsler, konvertering (x af y afgjorte), åbne, ukendte | Åbne og ukendte vises særskilt (FR-023) |
+| Efterspørgsel pr. måned og gruppetype | Små multipler med fælles akse | Fire serier i ét diagram ville overlappe; hver gruppetype får sit eget panel |
+| Konvertering pr. gruppetype | Rangerede vandrette søjler, stiplet linje for i alt | Sammenligning af størrelser; i alt = SUM/SUM, ikke gennemsnit af procenter |
+| Konvertering pr. modtagelsesmåned | Én linje med stiplet linje for i alt | Udvikling over tid |
+| Kontroltabel (eget ark) | Tabel med alle tællere | Tabelvisning og T055-kontrol |
+
+Tidsgraferne viser kun afsluttede måneder (måneden for udtrækket udelades). Nøgletallene dækker hele udtrækket og er
+de samme som i hovedkontorets dashboard. Skrifttyperne Asul og Readex Pro (SIL OFL) skal være installeret på
+computeren, ellers bruger Tableau en standardskrift. De ligger i `frontend/vendor/fonts/` som web-skrifttyper
+(.woff2); hent dem som .ttf fra Google Fonts, installer dem, og genstart Tableau.
+
+## 3. Import af en ny CSV i en tom projektmappe
 
 1. **Connect → To a File → Text file**, vælg CSV'en.
 2. Kontrollér datatyper: `received_month` = *Date*, `group_type` og `dataset_kind` = *String*, tællere = *Number (whole)*,
-   `conversion_rate` = *Number (decimal)* (tomme celler bliver *Null*), `generated_at` = *Date & Time*.
+   `conversion_rate` = *Number (decimal)* (tomme celler bliver *Null*), `generated_at` = *String* (felterne
+   `Afsluttet måned` og `Udtræk genereret` læser det som tekst).
 3. Opret de beregnede felter i [tableau/calculated-fields.md](tableau/calculated-fields.md).
 4. Brug altid **SUM** af tællerne. Brug **aldrig** `conversion_rate`-kolonnen direkte på tværs af måneder eller typer.
 
-## 3. Regnereglen, der skal bruges
+## 4. Regnereglen, der skal bruges
 
 ```
 Konvertering = SUM(converted) / SUM(denominator)      (tom, hvis SUM(denominator) = 0)
@@ -40,14 +73,35 @@ Eksempel: marts 1 af 1 (100 %) og maj 0 af 3 (0 %) giver **25 %** samlet – ikk
 Hver forespørgsel tæller én gang, uanset hvor mange steder den er sendt til, og altid i den måned den blev modtaget.
 En senere aflysning fjerner ikke konverteringen (`converted` inkluderer aflyste; se `cancelled_bookings`).
 
-## 4. Kontrol
+## 5. Kontrol
 
 [tableau/kontrolfixture.csv](tableau/kontrolfixture.csv) er et udtræk af analysens fiktive kontrolfixture
 (`python -m app.demo seed --profile analytics`). I Tableau skal den give: efterspørgsel 6, booket 2, afsluttet uden
 booking 2, åbne 1, ukendt 1, nævner 4 og konvertering 50 % for lejrskole i marts 2026 – og »tom« konvertering for alle
 andre typer og for april. Resultatet registreres i [docs/validation/analytics.md](../docs/validation/analytics.md).
 
-## 5. Datakildegrænser
+## 6. Fiktiv belastningsfixture (mere data i Tableau)
+
+`python -m app.demo seed --profile load` opretter ca. 3.000 fiktive forespørgsler over 12 måneder (december 2025 –
+november 2026) på de 50 demo-steder. Så har dashboardet og CSV'en en hel årsprofil med sæsonudsving, alle fire
+gruppetyper, flere steder pr. forespørgsel, åbne og ukendte sager og senere aflysninger.
+
+**Alle fordelinger er projektgruppens antagelser**, beskrevet i
+[`backend/app/demo/load_fixture.py`](../backend/app/demo/load_fixture.py) og
+[docs/validation/load-fixture.md](../docs/validation/load-fixture.md):
+
+| Antagelse | Værdi | Grundlag |
+|---|---|---|
+| Forespørgsler pr. år | 3.000 | Spec'ens dimensionering (2.000–3.000) og KR-004 |
+| Tickets pr. stort sted pr. år | ca. 250 | Esbjergs mundtlige skøn i interview |
+| Steder pr. forespørgsel | 1 / 2 / 3 = 40 / 35 / 25 % | Antagelse |
+| Andel afgjorte, der bliver booket | lejrskole 45 %, sport 35 %, gruppe 40 %, møde og kursus 30 % | **Opfundet** – ingen kendte tal |
+
+Konverteringen i Tableau viser derfor kun det, vi selv har lagt ind. Den viser, at systemet og beregningen virker
+på en realistisk datamængde, **ikke** hvordan Danhostels konvertering faktisk er. Brug ikke tallene som resultat i
+rapporten uden dette forbehold.
+
+## 7. Datakildegrænser
 
 - Systemets tal er **fiktive demodata**. De viser, at beregningen virker, ikke Danhostels virkelige konvertering.
 - Det historiske datasæt indeholder **ingen bookingudfald og ingen datoer pr. forespørgsel**. Historisk konvertering

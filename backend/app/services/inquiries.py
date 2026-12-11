@@ -115,10 +115,10 @@ def _existing_receipt(db: Session, submission: FormSubmission, expected_hash: st
 
 
 def _create_inquiry_with_tickets(
-    db: Session, data: InquiryInput, idempotency_key: uuid.UUID, p_hash: str, sites_by_id: dict
+    db: Session, data: InquiryInput, idempotency_key: uuid.UUID, p_hash: str, sites_by_id: dict,
+    now: datetime,
 ) -> Inquiry:
     """Opretter indsendelse, forespørgsel, tickets og formularmails i den aktuelle transaktion (uden commit)."""
-    now = datetime.now(timezone.utc)
     snapshot = data.snapshot()
     submission = FormSubmission(
         idempotency_key=idempotency_key,
@@ -148,7 +148,9 @@ def _create_inquiry_with_tickets(
     return inquiry
 
 
-def submit_inquiry(db: Session, data: InquiryInput, idempotency_key: uuid.UUID) -> Receipt:
+def submit_inquiry(db: Session, data: InquiryInput, idempotency_key: uuid.UUID, *,
+                   at: datetime | None = None) -> Receipt:
+    """`at` bruges kun af fiktive fixtures til historiske sager; API'et sender aldrig et tidspunkt."""
     errors = check_business_rules(data)
     if errors:
         raise ValidationFailed("Forespørgslen er ugyldig: " + ", ".join(errors), code=errors[0])
@@ -163,7 +165,8 @@ def submit_inquiry(db: Session, data: InquiryInput, idempotency_key: uuid.UUID) 
         raise ValidationFailed("Et eller flere valgte medlemssteder er ugyldige", code="member_site_invalid")
 
     try:
-        inquiry = _create_inquiry_with_tickets(db, data, idempotency_key, p_hash, {s.id: s for s in sites})
+        inquiry = _create_inquiry_with_tickets(db, data, idempotency_key, p_hash, {s.id: s for s in sites},
+                                               at or datetime.now(timezone.utc))
         db.commit()
     except IntegrityError:
         # To samtidige kald med samme nøgle: den sidste rammer unik-constraint'en (ved flush eller commit)

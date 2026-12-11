@@ -1,0 +1,75 @@
+{
+  "finished_at": "20261210T203333Z",
+  "profile": {
+    "users": 51,
+    "actions_per_user_per_s": 1,
+    "warmup_s": 120.0,
+    "measure_s": 600.0,
+    "member_mix": {
+      "ticket_list": 0.3,
+      "ticket_detail": 0.3,
+      "message_poll": 0.4
+    },
+    "via": "nginx (WEB_BASE_URL)"
+  },
+  "data": {
+    "accounts": 51,
+    "inquiries": 3000,
+    "tickets": 5529,
+    "mails": 13486,
+    "postgres": "17.12"
+  },
+  "client": {
+    "python": "3.12.16",
+    "httpx": "0.29.0",
+    "machine": "aarch64",
+    "cpus_visible": 12
+  },
+  "summary": {
+    "dashboard": {
+      "samples": 600,
+      "errors": 0,
+      "error_rate": 0.0,
+      "p50_s": 0.0353,
+      "p95_s": 0.0497,
+      "p99_s": 0.0545,
+      "max_s": 0.1176,
+      "within_2s_share": 1.0,
+      "target": true
+    },
+    "message_poll": {
+      "samples": 11951,
+      "errors": 0,
+      "error_rate": 0.0,
+      "p50_s": 0.0068,
+      "p95_s": 0.0132,
+      "p99_s": 0.0206,
+      "max_s": 0.0666,
+      "within_2s_share": 1.0,
+      "target": false
+    },
+    "ticket_detail": {
+      "samples": 9061,
+      "errors": 0,
+      "error_rate": 0.0,
+      "p50_s": 0.0064,
+      "p95_s": 0.0122,
+      "p99_s": 0.0191,
+      "max_s": 0.0981,
+      "within_2s_share": 1.0,
+      "target": true
+    },
+    "ticket_list": {
+      "samples": 8988,
+      "errors": 0,
+      "error_rate": 0.0,
+      "p50_s": 0.0079,
+      "p95_s": 0.0144,
+      "p99_s": 0.0209,
+      "max_s": 0.0741,
+      "within_2s_share": 1.0,
+      "target": true
+    }
+  },
+  "raw_samples_file": "read-endpoints-20261210T203333Z.csv"
+}

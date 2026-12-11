@@ -10,6 +10,8 @@ Regler (data-model.md »Ticket- og forespørgselstilstande«):
 - Gentaget identisk registrering returnerer den eksisterende booking uden ny bekræftelse.
 - `expected_version` afviser forældede ændringer (409). Tilbud og mails ændrer ikke udfald.
 - Aflysning genåbner ingen tickets og fjerner ikke `first_confirmed_at` (historisk konvertering).
+
+Det valgfrie `at` bruges kun af fiktive fixtures til historiske udfald; API'et sender aldrig et tidspunkt.
 """
 
 from __future__ import annotations
@@ -81,14 +83,14 @@ def _check_version(ticket: Ticket, expected_version: int) -> None:
 
 
 def close_without_booking(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID, reason: str,
-                          expected_version: int) -> Ticket:
+                          expected_version: int, *, at: datetime | None = None) -> Ticket:
     if reason not in MEMBER_CLOSE_REASONS:
         raise ValidationFailed("Ugyldig årsag", code="close_reason_invalid")
     _inquiry, _tickets, ticket = _lock_own(db, site_id, ticket_id)
     if ticket.state != "open":
         raise Conflict("Kun åbne gruppeforespørgsler kan afsluttes", code="ticket_not_open")
     _check_version(ticket, expected_version)
-    now = datetime.now(timezone.utc)
+    now = at or datetime.now(timezone.utc)
     ticket.state, ticket.close_reason, ticket.closed_at = "closed_without_booking", reason, now
     ticket.version += 1
     db.commit()
@@ -97,7 +99,8 @@ def close_without_booking(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID,
 
 
 def register_booking(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID, arrival: date, departure: date,
-                     official_confirmed: bool, expected_version: int) -> BookingResult:
+                     official_confirmed: bool, expected_version: int, *,
+                     at: datetime | None = None) -> BookingResult:
     _require_official(official_confirmed)
     _validate_stay(arrival, departure)
     inquiry, tickets, ticket = _lock_own(db, site_id, ticket_id)
@@ -114,7 +117,7 @@ def register_booking(db: Session, site_id: uuid.UUID, ticket_id: uuid.UUID, arri
         raise Conflict("Kun åbne gruppeforespørgsler kan bookes", code="ticket_not_open")
     _check_version(ticket, expected_version)
 
-    now = datetime.now(timezone.utc)
+    now = at or datetime.now(timezone.utc)
     booking = Booking(
         inquiry_id=inquiry.id, ticket_id=ticket.id, member_site_id=site_id, arrival=arrival, departure=departure,
         status="confirmed", confirmed_at=now, updated_at=now, official_registration_acknowledged=True,
@@ -168,13 +171,13 @@ def update_dates(db: Session, site_id: uuid.UUID, booking_id: uuid.UUID, arrival
 
 
 def cancel(db: Session, site_id: uuid.UUID, booking_id: uuid.UUID, official_confirmed: bool,
-           expected_version: int) -> BookingResult:
+           expected_version: int, *, at: datetime | None = None) -> BookingResult:
     _require_official(official_confirmed)
     booking, ticket = _lock_own_booking(db, site_id, booking_id)
     if booking.status != "confirmed":
         raise Conflict("Bookingen er allerede aflyst", code="booking_cancelled")
     _check_version(ticket, expected_version)
-    now = datetime.now(timezone.utc)
+    now = at or datetime.now(timezone.utc)
     booking.status, booking.cancelled_at, booking.updated_at = "cancelled", now, now
     ticket.state = "cancelled"
     ticket.version += 1
