@@ -130,11 +130,11 @@
 - [X] T052 [US5] Byg HQ-dashboard med efterspørgsel, konvertering, åbne/ukendte udfald, friskhed og fejlvisning i frontend/js/hq-dashboard.js og frontend/css/; accept: dashboard henter data hvert 30. sekund, viser tidspunkt for seneste vellykkede hentning og fremstiller ikke gamle data som friske efter fejl (FR-022–023, KR-005, SC-009).
 - [X] T053 [US5] Dokumentér Tableau-import, aggregering af tællere og datakildegrænser i analysis/README.md og analysis/tableau/; accept: samlet konvertering beregnes som summeret converted divideret med summeret denominator, og historiske udfald opfindes ikke (FR-022–024, SC-005/007, KR-001).
 - [X] T054 [US5] Dokumentér ark/felter, periode, rensning, anonymisering og manglende inquiry-booking-koblinger for 2023-datasættet i analysis/historical-data.md; accept: historiske analysedata holdes adskilt fra fiktive runtime-/testfixtures, og eksisterende anonymiseret datasæt behandles som godkendt kilde uden personhenførbare rådata (FR-024, SC-007, KR-001, Constitution V).
-- [ ] T055 [US5] Gennemfør Tableau- og dashboardkontrol med den kontrollerede fixture i docs/validation/analytics.md; accept: SC-005 kan efterprøves i både app og CSV/Tableau, og kildemærkning gør fiktive driftsdata tydelige (FR-022–024, SC-005/007, KR-001–002).
+- [x] T055 [US5] Gennemfør Tableau- og dashboardkontrol med den kontrollerede fixture i docs/validation/analytics.md; accept: SC-005 kan efterprøves i både app og CSV/Tableau, og kildemærkning gør fiktive driftsdata tydelige (FR-022–024, SC-005/007, KR-001–002).
 
 **Checkpoint**: HQ-dashboard og Tableau-CSV viser samme dokumenterede beregning uden person- eller mailindhold.
 
-*Status 2026-12-09: dashboard og CSV er identiske for kontrolfixturen ([docs/validation/analytics.md](../../docs/validation/analytics.md)). T055 er åben: selve kontrollen i Tableau skal udføres af gruppen (vejledning og kontrol-CSV findes).*
+*Status 2026-12-09: dashboard og CSV er identiske for kontrolfixturen ([docs/validation/analytics.md](../../docs/validation/analytics.md)). T055 udført 2026-12-11: Tableau viser de samme tal som app og CSV (efterspørgsel 6, konvertering 50 %).*
 
 ## Fase 8: Proces, retention-gate og samlet kvalitet
 

@@ -36,9 +36,10 @@
 | Kun HQ; medlem 403, ikke logget ind 401 | `test_kun_hovedkontoret_har_adgang` |
 | Dashboard viser friskhed og markerer gamle data ved fejl | `tests/browser/test_hq_dashboard.py` |
 
-## 3. Tableau-kontrol (T055) – udføres af gruppen
+## 3. Tableau-kontrol (T055) – udført 2026-12-11
 
-Kontrollen i Tableau er **ikke udført** i denne leverance (kræver Tableau Desktop/Public). Fremgangsmåde:
+Udført i Tableau Public med projektmappen `analysis/tableau/Danhostel-analyse.twb` (PR #16), hvor datakilden var
+`kontrolfixture.csv` i stedet for systemets udtræk. Fremgangsmåde:
 
 1. Importér [analysis/tableau/kontrolfixture.csv](../../analysis/tableau/kontrolfixture.csv) som beskrevet i [analysis/README.md](../../analysis/README.md).
 2. Opret feltet `Konvertering` fra [calculated-fields.md](../../analysis/tableau/calculated-fields.md).
@@ -48,10 +49,18 @@ Kontrollen i Tableau er **ikke udført** i denne leverance (kræver Tableau Desk
 
 | Kontrol | Forventet | Faktisk i Tableau |
 |---|---|---|
-| Efterspørgsel lejrskole, marts 2026 | 6 | |
-| Konvertering lejrskole, marts 2026 | 50 % | |
-| Konvertering sport, marts 2026 | tom | |
-| Samlet konvertering marts–april | 50 % | |
+| Efterspørgsel lejrskole, marts 2026 | 6 | 6 ✅ |
+| Konvertering lejrskole, marts 2026 | 50 % | 50,0 % (2 af 4 afgjorte) ✅ |
+| Konvertering sport, marts 2026 | tom | tom – ingen søjle for sport, gruppe og møde og kursus ✅ |
+| Samlet konvertering marts–april | 50 % | 50,0 % (»I alt«) ✅ |
+| Åbne / ukendt udfald | 1 / 1 | 1 / 1 ✅ |
+
+![Tableau-dashboard med kontrolfixturen](tableau-kontrol-t055.png)
+
+**Flere modtagere:** Fixturen har 12 tickets fordelt på 6 forespørgsler. Backend tæller pr. forespørgsel, før tallene
+lægges i CSV'en, og Tableau lægger kun tællerne sammen. Tableau viser derfor 6 og ikke 12, og konverteringen er
+SUM(booket) ÷ SUM(afgjorte) = 2 ÷ 4. Den aflyste booking tæller stadig som konverteret. Kildelinjen viser »Fiktive
+demodata«.
 
 ## 4. Afvigelser og beslutninger
 
