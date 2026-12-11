@@ -1,6 +1,7 @@
 // Hovedkontorets dashboard: efterspørgsel og konvertering pr. modtagelsesmåned og gruppetype.
 // Samme beregning som CSV-eksporten til Tableau. Henter nye data hvert 30. sekund uden overlappende kald.
 import { api, el } from "./api.js";
+import { completeMonths, conversionBars, conversionLine, demandSmallMultiples } from "./charts.js";
 import { GROUP_TYPES } from "./tickets.js";
 
 const POLL_MS = 30_000;
@@ -20,9 +21,17 @@ export const rateText = (rate) =>
 const time = (d) => d.toLocaleTimeString("da-DK");
 const monthText = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("da-DK", { month: "long", year: "numeric" });
 
-function tile(label, value, hint = "", highlight = false) {
-  return el("div", { class: highlight ? "tile highlight" : "tile" }, el("span", { class: "tile-label" }, label), el("strong", {}, value),
-    hint ? el("span", { class: "tile-hint" }, hint) : "");
+const num = (n) => n.toLocaleString("da-DK");
+
+function tile(label, value, hint = "", secondary = false) {
+  return el("div", { class: secondary ? "tile secondary" : "tile" }, el("span", { class: "tile-label" }, label),
+    el("strong", {}, value), hint ? el("span", { class: "tile-hint" }, hint) : "");
+}
+
+// Et grafkort: overskrift + SVG, eller en forklaring når perioden ikke har data til grafen.
+function chartCard(title, chart, empty, extraClass = "") {
+  return el("figure", { class: `chart ${extraClass}`.trim() }, el("figcaption", {}, title),
+    chart ?? el("p", { class: "hint" }, empty));
 }
 
 export function renderHqDashboard(main) {
@@ -51,24 +60,34 @@ export function renderHqDashboard(main) {
     const rows = visible.map((b) =>
       el("tr", {}, el("td", {}, monthText(b.received_month)), el("td", {}, GROUP_TYPES[b.group_type]),
         ...COLUMNS.map(([key]) => el("td", { class: "num" }, key === "conversion_rate" ? rateText(b[key]) : b[key]))));
+    const months = completeMonths(data.buckets, data.generated_at);
     content.replaceChildren(
       el("div", { class: "tiles" },
-        tile("Forespørgsler", t.demand),
-        tile("Konvertering", rateText(t.conversion_rate), `${t.converted} booket af ${t.denominator} afgjorte`, true),
-        tile("Afsluttet uden booking", t.closed_without_booking),
-        tile("Åbne", t.open),
-        tile("Ukendt udfald", t.unknown),
-        tile("Bookinger", t.active_bookings, `${t.cancelled_bookings} aflyst`),
+        tile("Forespørgsler i alt", num(t.demand), "Én pr. forespørgsel"),
+        tile("Konvertering", rateText(t.conversion_rate), `${num(t.converted)} booket af ${num(t.denominator)} afgjorte`),
+        tile("Åbne forespørgsler", num(t.open), "Ikke i konverteringen"),
+        tile("Ukendt udfald", num(t.unknown), "Ikke i konverteringen"),
       ),
-      el("p", { class: "hint" },
-        "Konvertering = bookede ÷ afgjorte forespørgsler (booket + afsluttet uden booking). Åbne og ukendte indgår ikke. " +
-        "Hver forespørgsel tæller én gang, uanset hvor mange steder den er sendt til, og i den måned den blev modtaget. " +
-        "En senere aflysning fjerner ikke konverteringen."),
+      el("div", { class: "tiles secondary-tiles" },
+        tile("Afsluttet uden booking", num(t.closed_without_booking), "", true),
+        tile("Aktive bookinger", num(t.active_bookings), "", true),
+        tile("Aflyste bookinger", num(t.cancelled_bookings), "Tæller stadig som konverteret", true),
+      ),
+      el("div", { class: "charts" },
+        chartCard("Efterspørgsel pr. måned og gruppetype", demandSmallMultiples(data.buckets, months, GROUP_TYPES),
+          "Ingen afsluttede måneder med forespørgsler i perioden.", "tall"),
+        chartCard("Konvertering pr. gruppetype", conversionBars(data.buckets, t.conversion_rate, GROUP_TYPES),
+          "Ingen forespørgsler i perioden."),
+        chartCard("Konvertering pr. modtagelsesmåned",
+          conversionLine(data.buckets.filter((b) => months.includes(b.received_month)), months, t.conversion_rate),
+          "Ingen afsluttede måneder med afgjorte forespørgsler i perioden."),
+      ),
+      el("h2", { class: "table-title" }, "Tal pr. måned og gruppetype"),
       el("label", { class: "check" }, showEmpty, "Vis måneder og typer uden forespørgsler (de er altid med i CSV'en)"),
       rows.length
-        ? el("table", { class: "tickets" },
-            el("thead", {}, el("tr", {}, el("th", {}, "Modtaget"), el("th", {}, "Type"), ...COLUMNS.map(([, h]) => el("th", {}, h)))),
-            el("tbody", {}, ...rows))
+        ? el("div", { class: "table-wrap" }, el("table", { class: "tickets" },
+            el("thead", {}, el("tr", {}, el("th", {}, "Modtaget"), el("th", {}, "Type"), ...COLUMNS.map(([, h]) => el("th", { class: "num" }, h)))),
+            el("tbody", {}, ...rows)))
         : el("p", { class: "hint" }, "Ingen forespørgsler i perioden."),
     );
   }
@@ -114,7 +133,7 @@ export function renderHqDashboard(main) {
   });
   updateLink();
 
-  main.replaceChildren(el("section", { class: "card" }, el("h1", {}, "Dashboard: efterspørgsel og konvertering"),
+  main.replaceChildren(el("section", { class: "card" }, el("h1", {}, "Gruppeforespørgsler – efterspørgsel og konvertering"),
     form, status, content));
   loop();
   return () => {
