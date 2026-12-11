@@ -60,3 +60,26 @@ svalesort på lerrød (4,27) på »Registrér aflysning«; knappen er ændret ti
 
 - »Trafiklys« for vejledende kapacitet pr. forespørgsel (kræver kontraktændring; afventer gruppen).
 - Rigtige billeder af de enkelte vandrerhjem (kræver billeder, Danhostel har rettighederne til).
+
+## 6. Hovedkontorets dashboard i samme udtryk som Tableau (2026-12-11)
+
+Dashboardet (`frontend/js/hq-dashboard.js`, `frontend/js/charts.js`) bruger nu samme opbygning, farver og grafer
+som Tableau-projektmappen (`analysis/tableau/calculated-fields.md`), så det kan ses, at de hænger sammen:
+
+| Del | Udformning |
+|---|---|
+| Nøgletal | Svalesorte felter som i Tableau: forespørgsler i alt, konvertering (x booket af y afgjorte), åbne, ukendte. Afsluttet uden booking, aktive og aflyste bookinger står i en lysere række under. |
+| Efterspørgsel pr. måned og gruppetype | Små multipler (ét arealdiagram pr. type, fælles y-akse) |
+| Konvertering pr. gruppetype | Rangerede vandrette søjler, akse fra 0 %, stiplet »I alt«-linje |
+| Konvertering pr. modtagelsesmåned | Én linje i Havblå med stiplet »I alt«-linje |
+| Tabel | Alle tal pr. måned og type (tabelvisning) med fast overskriftsrække og rullefelt |
+
+- **Farver pr. gruppetype** som i Tableau: Lejrskole `#255a6e`, Gruppe `#e79475`, Sport `#7f7d68`, Møde og kursus
+  `#95aecf`. Typen står altid som tekst ved grafen, så farven er aldrig eneste kendetegn.
+- **Graferne er tegnet som SVG i almindelig JavaScript** uden grafbibliotek, fordi research.md R4 kun tillader HTML,
+  CSS og JavaScript uden frameworks og CDN. Hver graf har en tekstbeskrivelse (`aria-label`) og tooltip pr. punkt/søjle.
+- **Samme regler som Tableau og CSV'en:** tallene kommer fra `/api/hq/dashboard`, graferne lægger kun tællerne
+  sammen, og konvertering er SUM(booket) ÷ SUM(afgjorte). Tidsgraferne viser kun afsluttede måneder; nøgletal og
+  »I alt« dækker hele den valgte periode.
+- **Uændret:** filtre, CSV-link, hentning hvert 30. sekund, tidspunkt for seneste hentning og markering af gamle data
+  ved fejl (KR-005). Browsertesten `tests/browser/test_hq_dashboard.py` består uændret.

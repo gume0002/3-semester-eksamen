@@ -291,14 +291,34 @@ dl.fields dd { margin: 0; overflow-wrap: anywhere; }
 .filters label { margin: 0; min-width: 170px; }
 ul.plain { list-style: none; margin: 0; padding: 0; }
 ul.plain li + li { margin-top: var(--space-1); }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: var(--space-3); margin: var(--space-5) 0; }
+/* Nøgletal som i Tableau-projektmappen: svalesorte felter, etiket i Varm ler, tal i Asul, undertekst i Himmelblå. */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); margin: var(--space-5) 0 var(--space-3); }
 .tile, .stat { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); display: grid; gap: var(--space-1); align-content: start; background: var(--varm-ler-svag); }
 .tile strong, .stat strong { font-size: var(--fs-number); line-height: 1.05; font-variant-numeric: tabular-nums; }
 .tile-label, .stat span { color: var(--muted); font-size: var(--fs-xs); font-weight: var(--fw-regular); }
 .tile-hint { color: var(--muted); font-size: var(--fs-xs); }
-.tile.highlight { background: var(--svale-sort); border-color: var(--svale-sort); } /* konvertering fremhæves */
-.tile.highlight strong { color: #fff; }
-.tile.highlight .tile-label, .tile.highlight .tile-hint { color: rgb(255 255 255 / 0.8); }
+.dashboard .tile:not(.secondary) { background: var(--svale-sort); border-color: var(--svale-sort); padding: var(--space-4) var(--space-5); }
+.dashboard .tile:not(.secondary) strong { color: #fff; font-size: 2.4rem; }
+.dashboard .tile:not(.secondary) .tile-label { color: var(--varm-ler); text-transform: uppercase; letter-spacing: 0.08em; }
+.dashboard .tile:not(.secondary) .tile-hint { color: var(--himmel-blaa); font-size: var(--fs-sm); }
+.secondary-tiles { margin-top: 0; }
+.tile.secondary { grid-template-columns: 1fr auto; align-items: baseline; padding: var(--space-2) var(--space-4); }
+.tile.secondary strong { font-size: var(--fs-h3); grid-row: 1; grid-column: 2; }
+.tile.secondary .tile-hint { grid-column: 1 / -1; }
+
+/* Grafer: hvide kort på lys Varm ler, samme opbygning som Tableau-dashboardet. */
+main:has(.dashboard) { max-width: 1480px; }
+.dashboard { background: var(--varm-ler-svag); border-radius: var(--radius); padding: var(--space-4); }
+.dashboard > .tiles:first-child { margin-top: 0; }
+.charts { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-4); margin-top: var(--space-4); }
+.chart { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4) var(--space-5); }
+.chart.tall { grid-row: span 2; }
+.chart figcaption { font-family: var(--font-heading); font-size: var(--fs-h3); line-height: var(--lh-heading); margin-bottom: var(--space-3); }
+.chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart-svg text { font-family: var(--font-body); font-weight: var(--fw-light); }
+.table-title { font-size: var(--fs-h3); margin: var(--space-6) 0 var(--space-2); }
+.table-wrap { overflow: auto; max-height: 28rem; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--line); }
+.table-wrap thead th { position: sticky; top: 0; z-index: 1; }
 .freshness { color: var(--muted); font-size: var(--fs-xs); }
 .freshness.error { color: var(--ler-roed-moerk); font-weight: var(--fw-regular); }
 .dashboard.stale { opacity: 0.5; filter: grayscale(0.4); }
@@ -331,6 +351,8 @@ tr.pickable.selected:hover { background: rgb(73 125 146 / 0.12); }
 /* --- Responsivt -------------------------------------------------------------------- */
 @media (max-width: 1100px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
+  .charts { grid-template-columns: minmax(0, 1fr); }
+  .chart.tall { grid-row: auto; }
   .calendar-panel { position: static; }
 }
 @media (max-width: 760px) {
