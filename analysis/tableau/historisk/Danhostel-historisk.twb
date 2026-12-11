@@ -1,0 +1,435 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<workbook locale='da_DK' source-build='2026.3.2' source-platform='mac' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
+  <preferences><preference name='ui.encoding.shelf.height' value='24' /><preference name='ui.shelf.height' value='26' /></preferences>
+  <datasources><datasource caption="Historiske forespørgsler (Danhostel, renset)" inline='true' name='federated.danhostelhistorisk' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='historisk-forespoergsler' name='textscan.danhostelhistorisk'>
+            <connection class='textscan' directory='.' filename='historisk-forespoergsler.csv' password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.danhostelhistorisk' name='historisk-forespoergsler.csv' table='[historisk-forespoergsler#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='en_US' separator=','><column datatype='integer' name='aar' ordinal='0' /><column datatype='string' name='arktype' ordinal='1' /><column datatype='string' name='antal_steder' ordinal='2' /><column datatype='integer' name='antal_steder_orden' ordinal='3' /><column datatype='integer' name='forespoergsler' ordinal='4' /><column datatype='integer' name='markeringer' ordinal='5' /><column datatype='integer' name='ukendte_markeringer' ordinal='6' /><column datatype='string' name='kilde' ordinal='7' /></columns>
+        </relation>
+        <metadata-records><metadata-record class='column'><remote-name>aar</remote-name><remote-type>20</remote-type><local-name>[aar]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>aar</remote-alias><ordinal>0</ordinal><local-type>integer</local-type><aggregation>Sum</aggregation><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>arktype</remote-name><remote-type>129</remote-type><local-name>[arktype]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>arktype</remote-alias><ordinal>1</ordinal><local-type>string</local-type><aggregation>Count</aggregation><contains-null>true</contains-null><collation flag='0' name='LROOT' /></metadata-record><metadata-record class='column'><remote-name>antal_steder</remote-name><remote-type>129</remote-type><local-name>[antal_steder]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>antal_steder</remote-alias><ordinal>2</ordinal><local-type>string</local-type><aggregation>Count</aggregation><contains-null>true</contains-null><collation flag='0' name='LROOT' /></metadata-record><metadata-record class='column'><remote-name>antal_steder_orden</remote-name><remote-type>20</remote-type><local-name>[antal_steder_orden]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>antal_steder_orden</remote-alias><ordinal>3</ordinal><local-type>integer</local-type><aggregation>Sum</aggregation><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>forespoergsler</remote-name><remote-type>20</remote-type><local-name>[forespoergsler]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>forespoergsler</remote-alias><ordinal>4</ordinal><local-type>integer</local-type><aggregation>Sum</aggregation><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>markeringer</remote-name><remote-type>20</remote-type><local-name>[markeringer]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>markeringer</remote-alias><ordinal>5</ordinal><local-type>integer</local-type><aggregation>Sum</aggregation><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>ukendte_markeringer</remote-name><remote-type>20</remote-type><local-name>[ukendte_markeringer]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>ukendte_markeringer</remote-alias><ordinal>6</ordinal><local-type>integer</local-type><aggregation>Sum</aggregation><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>kilde</remote-name><remote-type>129</remote-type><local-name>[kilde]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>kilde</remote-alias><ordinal>7</ordinal><local-type>string</local-type><aggregation>Count</aggregation><contains-null>true</contains-null><collation flag='0' name='LROOT' /></metadata-record></metadata-records>
+      </connection>
+      <aliases enabled='yes' />
+      <column caption="År" datatype='integer' name='[aar]' role='dimension' type='ordinal' /><column caption="Forespørgselstype" datatype='string' name='[arktype]' role='dimension' type='nominal' /><column caption="Antal steder" datatype='string' name='[antal_steder]' role='dimension' type='nominal' /><column caption="Antal steder (sortering)" datatype='integer' name='[antal_steder_orden]' role='measure' type='quantitative' /><column caption="Forespørgsler" datatype='integer' name='[forespoergsler]' role='measure' type='quantitative' /><column caption="Markeringer" datatype='integer' name='[markeringer]' role='measure' type='quantitative' /><column caption="Ukendte markeringer" datatype='integer' name='[ukendte_markeringer]' role='measure' type='quantitative' /><column caption="Kilde (kode)" datatype='string' name='[kilde]' role='dimension' type='nominal' /><column caption="Sendt til flere steder" datatype='real' default-format='p0.0%' name='[Calculation_flere]' role='measure' type='quantitative'><calculation class='tableau' formula="SUM(IF [antal_steder] = &quot;0&quot; OR [antal_steder] = &quot;1&quot; THEN 0 ELSE [forespoergsler] END) / SUM([forespoergsler])" /></column><column caption="Kilde" datatype='string' name='[Calculation_kilde]' role='dimension' type='nominal'><calculation class='tableau' formula="IF [kilde] = &quot;historisk_danhostel&quot; THEN &quot;Danhostels egne forespørgselsdata, renset for navne&quot; ELSE &quot;Ukendt kilde&quot; END" /></column><column caption="Periode" datatype='string' name='[Calculation_periode]' role='measure' type='nominal'><calculation class='tableau' formula="STR(MIN([aar])) + &quot;–&quot; + STR(MAX([aar]))" /></column>
+      <extract count='-1' enabled='true' units='records'><connection access_mode='readonly' author-locale='en_US' class='hyper' dbname='historisk-forespoergsler.hyper' default-settings='hyper' schema='Extract' sslmode='' tablename='Extract' update-time='12/11/2026 10:49:48 AM' username='tableau_internal_user'><relation name='historisk-forespoergsler.csv' table='[Extract].[historisk-forespoergsler.csv]' type='table' /><metadata-records><metadata-record class='column'><remote-name>aar</remote-name><remote-type>20</remote-type><local-name>[aar]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>aar</remote-alias><ordinal>0</ordinal><family>historisk-forespoergsler.csv</family><local-type>integer</local-type><aggregation>Sum</aggregation><approx-count>336</approx-count><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>arktype</remote-name><remote-type>129</remote-type><local-name>[arktype]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>arktype</remote-alias><ordinal>1</ordinal><family>historisk-forespoergsler.csv</family><local-type>string</local-type><aggregation>Count</aggregation><approx-count>336</approx-count><contains-null>true</contains-null><collation flag='0' name='LROOT' /></metadata-record><metadata-record class='column'><remote-name>antal_steder</remote-name><remote-type>129</remote-type><local-name>[antal_steder]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>antal_steder</remote-alias><ordinal>2</ordinal><family>historisk-forespoergsler.csv</family><local-type>string</local-type><aggregation>Count</aggregation><approx-count>336</approx-count><contains-null>true</contains-null><collation flag='0' name='LROOT' /></metadata-record><metadata-record class='column'><remote-name>antal_steder_orden</remote-name><remote-type>20</remote-type><local-name>[antal_steder_orden]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>antal_steder_orden</remote-alias><ordinal>3</ordinal><family>historisk-forespoergsler.csv</family><local-type>integer</local-type><aggregation>Sum</aggregation><approx-count>336</approx-count><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>forespoergsler</remote-name><remote-type>20</remote-type><local-name>[forespoergsler]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>forespoergsler</remote-alias><ordinal>4</ordinal><family>historisk-forespoergsler.csv</family><local-type>integer</local-type><aggregation>Sum</aggregation><approx-count>336</approx-count><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>markeringer</remote-name><remote-type>20</remote-type><local-name>[markeringer]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>markeringer</remote-alias><ordinal>5</ordinal><family>historisk-forespoergsler.csv</family><local-type>integer</local-type><aggregation>Sum</aggregation><approx-count>336</approx-count><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>ukendte_markeringer</remote-name><remote-type>20</remote-type><local-name>[ukendte_markeringer]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>ukendte_markeringer</remote-alias><ordinal>6</ordinal><family>historisk-forespoergsler.csv</family><local-type>integer</local-type><aggregation>Sum</aggregation><approx-count>336</approx-count><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>kilde</remote-name><remote-type>129</remote-type><local-name>[kilde]</local-name><parent-name>[historisk-forespoergsler.csv]</parent-name><remote-alias>kilde</remote-alias><ordinal>7</ordinal><family>historisk-forespoergsler.csv</family><local-type>string</local-type><aggregation>Count</aggregation><approx-count>336</approx-count><contains-null>true</contains-null><collation flag='0' name='LROOT' /></metadata-record></metadata-records></connection></extract>
+      <layout dim-ordering='alphabetic' dim-percentage='0.5' measure-ordering='alphabetic' measure-percentage='0.4' show-structure='true' />
+      <semantic-values><semantic-value key='[Country].[Name]' value='&quot;Denmark&quot;' /></semantic-values>
+    </datasource><datasource caption="Historiske forespørgsler pr. vandrerhjem (Danhostel, renset)" inline='true' name='federated.danhostelhiststeder' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='historisk-steder' name='textscan.danhostelhiststeder'>
+            <connection class='textscan' directory='.' filename='historisk-steder.csv' password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.danhostelhiststeder' name='historisk-steder.csv' table='[historisk-steder#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='en_US' separator=','><column datatype='integer' name='aar' ordinal='0' /><column datatype='string' name='arktype' ordinal='1' /><column datatype='string' name='sted' ordinal='2' /><column datatype='integer' name='forespoergsler' ordinal='3' /><column datatype='integer' name='ukendte_markeringer' ordinal='4' /><column datatype='integer' name='rang_i_aaret' ordinal='5' /><column datatype='integer' name='rang_samlet' ordinal='6' /><column datatype='string' name='kilde' ordinal='7' /></columns>
+        </relation>
+        <metadata-records><metadata-record class='column'><remote-name>aar</remote-name><remote-type>20</remote-type><local-name>[aar]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>aar</remote-alias><ordinal>0</ordinal><local-type>integer</local-type><aggregation>Sum</aggregation><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>arktype</remote-name><remote-type>129</remote-type><local-name>[arktype]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>arktype</remote-alias><ordinal>1</ordinal><local-type>string</local-type><aggregation>Count</aggregation><contains-null>true</contains-null><collation flag='0' name='LROOT' /></metadata-record><metadata-record class='column'><remote-name>sted</remote-name><remote-type>129</remote-type><local-name>[sted]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>sted</remote-alias><ordinal>2</ordinal><local-type>string</local-type><aggregation>Count</aggregation><contains-null>true</contains-null><collation flag='0' name='LROOT' /></metadata-record><metadata-record class='column'><remote-name>forespoergsler</remote-name><remote-type>20</remote-type><local-name>[forespoergsler]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>forespoergsler</remote-alias><ordinal>3</ordinal><local-type>integer</local-type><aggregation>Sum</aggregation><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>ukendte_markeringer</remote-name><remote-type>20</remote-type><local-name>[ukendte_markeringer]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>ukendte_markeringer</remote-alias><ordinal>4</ordinal><local-type>integer</local-type><aggregation>Sum</aggregation><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>rang_i_aaret</remote-name><remote-type>20</remote-type><local-name>[rang_i_aaret]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>rang_i_aaret</remote-alias><ordinal>5</ordinal><local-type>integer</local-type><aggregation>Sum</aggregation><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>rang_samlet</remote-name><remote-type>20</remote-type><local-name>[rang_samlet]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>rang_samlet</remote-alias><ordinal>6</ordinal><local-type>integer</local-type><aggregation>Sum</aggregation><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>kilde</remote-name><remote-type>129</remote-type><local-name>[kilde]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>kilde</remote-alias><ordinal>7</ordinal><local-type>string</local-type><aggregation>Count</aggregation><contains-null>true</contains-null><collation flag='0' name='LROOT' /></metadata-record></metadata-records>
+      </connection>
+      <aliases enabled='yes' />
+      <column caption="År" datatype='integer' name='[aar]' role='dimension' type='ordinal' /><column caption="Forespørgselstype" datatype='string' name='[arktype]' role='dimension' type='nominal' /><column caption="Vandrerhjem" datatype='string' name='[sted]' role='dimension' type='nominal' /><column caption="Forespørgsler sendt til stedet" datatype='integer' name='[forespoergsler]' role='measure' type='quantitative' /><column caption="Ukendte markeringer" datatype='integer' name='[ukendte_markeringer]' role='measure' type='quantitative' /><column caption="Rang i året" datatype='integer' name='[rang_i_aaret]' role='measure' type='quantitative' /><column caption="Rang samlet" datatype='integer' name='[rang_samlet]' role='measure' type='quantitative' /><column caption="Kilde (kode)" datatype='string' name='[kilde]' role='dimension' type='nominal' /><column caption="Top 10 samlet" datatype='boolean' name='[Calculation_top15]' role='dimension' type='nominal'><calculation class='tableau' formula="[rang_samlet] &lt;= 10" /></column>
+      <extract count='-1' enabled='true' units='records'><connection access_mode='readonly' author-locale='en_US' class='hyper' dbname='historisk-steder.hyper' default-settings='hyper' schema='Extract' sslmode='' tablename='Extract' update-time='12/11/2026 10:49:49 AM' username='tableau_internal_user'><relation name='historisk-steder.csv' table='[Extract].[historisk-steder.csv]' type='table' /><metadata-records><metadata-record class='column'><remote-name>aar</remote-name><remote-type>20</remote-type><local-name>[aar]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>aar</remote-alias><ordinal>0</ordinal><family>historisk-steder.csv</family><local-type>integer</local-type><aggregation>Sum</aggregation><approx-count>2353</approx-count><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>arktype</remote-name><remote-type>129</remote-type><local-name>[arktype]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>arktype</remote-alias><ordinal>1</ordinal><family>historisk-steder.csv</family><local-type>string</local-type><aggregation>Count</aggregation><approx-count>2353</approx-count><contains-null>true</contains-null><collation flag='0' name='LROOT' /></metadata-record><metadata-record class='column'><remote-name>sted</remote-name><remote-type>129</remote-type><local-name>[sted]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>sted</remote-alias><ordinal>2</ordinal><family>historisk-steder.csv</family><local-type>string</local-type><aggregation>Count</aggregation><approx-count>2353</approx-count><contains-null>true</contains-null><collation flag='0' name='LROOT' /></metadata-record><metadata-record class='column'><remote-name>forespoergsler</remote-name><remote-type>20</remote-type><local-name>[forespoergsler]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>forespoergsler</remote-alias><ordinal>3</ordinal><family>historisk-steder.csv</family><local-type>integer</local-type><aggregation>Sum</aggregation><approx-count>2353</approx-count><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>ukendte_markeringer</remote-name><remote-type>20</remote-type><local-name>[ukendte_markeringer]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>ukendte_markeringer</remote-alias><ordinal>4</ordinal><family>historisk-steder.csv</family><local-type>integer</local-type><aggregation>Sum</aggregation><approx-count>2353</approx-count><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>rang_i_aaret</remote-name><remote-type>20</remote-type><local-name>[rang_i_aaret]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>rang_i_aaret</remote-alias><ordinal>5</ordinal><family>historisk-steder.csv</family><local-type>integer</local-type><aggregation>Sum</aggregation><approx-count>2353</approx-count><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>rang_samlet</remote-name><remote-type>20</remote-type><local-name>[rang_samlet]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>rang_samlet</remote-alias><ordinal>6</ordinal><family>historisk-steder.csv</family><local-type>integer</local-type><aggregation>Sum</aggregation><approx-count>2353</approx-count><contains-null>true</contains-null></metadata-record><metadata-record class='column'><remote-name>kilde</remote-name><remote-type>129</remote-type><local-name>[kilde]</local-name><parent-name>[historisk-steder.csv]</parent-name><remote-alias>kilde</remote-alias><ordinal>7</ordinal><family>historisk-steder.csv</family><local-type>string</local-type><aggregation>Count</aggregation><approx-count>2353</approx-count><contains-null>true</contains-null><collation flag='0' name='LROOT' /></metadata-record></metadata-records></connection></extract>
+      <layout dim-ordering='alphabetic' dim-percentage='0.5' measure-ordering='alphabetic' measure-percentage='0.4' show-structure='true' />
+      <semantic-values><semantic-value key='[Country].[Name]' value='&quot;Denmark&quot;' /></semantic-values>
+    </datasource></datasources>
+  <worksheets>
+    <worksheet name="KPI Forespørgsler">
+      <layout-options />
+      <table>
+        <view>
+          <datasources><datasource caption="Historiske forespørgsler (Danhostel, renset)" name='federated.danhostelhistorisk' /></datasources>
+          <datasource-dependencies datasource='federated.danhostelhistorisk'><column caption="Forespørgsler" datatype='integer' name='[forespoergsler]' role='measure' type='quantitative' /><column-instance column='[forespoergsler]' derivation='Sum' name='[sum:forespoergsler:qk]' pivot='key' type='quantitative' /></datasource-dependencies>
+          
+          <aggregation value='true' />
+        </view>
+        <style>
+          <style-rule element='worksheet'>
+            <format attr='font-family' value='Readex Pro' />
+            <format attr='color' value='#323a38' />
+            <format attr='display-field-labels' scope='rows' value='false' />
+            <format attr='display-field-labels' scope='cols' value='false' />
+            <format attr='show-null-value-warning' value='false' />
+          </style-rule>
+          <style-rule element='gridline'>
+            <format attr='stroke-color' scope='rows' value='#efe4da' />
+            <format attr='stroke-color' scope='cols' value='#efe4da' />
+          </style-rule>
+          <style-rule element='zeroline'>
+            <format attr='stroke-color' scope='rows' value='#d1b49e' />
+            <format attr='stroke-color' scope='cols' value='#d1b49e' />
+          </style-rule>
+          <style-rule element='table-div'>
+            <format attr='line-visibility' scope='rows' value='off' />
+            <format attr='line-visibility' scope='cols' value='off' />
+          </style-rule><style-rule element='cell'><format attr='text-align' value='left' /><format attr='vertical-align' value='center' /><format attr='width' value='180' /><format attr='height' value='70' /></style-rule><style-rule element='table'><format attr='background-color' value='#323a38' /></style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view><breakdown value='auto' /></view>
+            <mark class='Text' />
+            <encodings><text column='[federated.danhostelhistorisk].[sum:forespoergsler:qk]' /></encodings>
+            <customized-label><formatted-text><run fontcolor='#d1b49e' fontname='Readex Pro' fontsize='9'>FORESPØRGSLER I ALT</run><run fontsize='11'>Æ&#10;</run><run fontcolor='#ffffff' fontname='Asul' fontsize='22'><![CDATA[<[federated.danhostelhistorisk].[sum:forespoergsler:qk]>]]></run><run fontsize='10'>Æ&#10;</run><run fontcolor='#b3c7e1' fontname='Readex Pro' fontsize='10'>Én pr. forespørgsel, 2015–2026</run></formatted-text></customized-label>
+            <style><style-rule element='mark'><format attr='mark-color' value='#497d92' /><format attr='mark-labels-show' value='true' /></style-rule></style>
+          </pane>
+        </panes>
+        <rows></rows>
+        <cols></cols>
+      </table>
+    </worksheet>
+<worksheet name="KPI Flere steder">
+      <layout-options />
+      <table>
+        <view>
+          <datasources><datasource caption="Historiske forespørgsler (Danhostel, renset)" name='federated.danhostelhistorisk' /></datasources>
+          <datasource-dependencies datasource='federated.danhostelhistorisk'><column caption="Antal steder" datatype='string' name='[antal_steder]' role='dimension' type='nominal' /><column caption="Forespørgsler" datatype='integer' name='[forespoergsler]' role='measure' type='quantitative' /><column caption="Sendt til flere steder" datatype='real' default-format='p0.0%' name='[Calculation_flere]' role='measure' type='quantitative'><calculation class='tableau' formula="SUM(IF [antal_steder] = &quot;0&quot; OR [antal_steder] = &quot;1&quot; THEN 0 ELSE [forespoergsler] END) / SUM([forespoergsler])" /></column><column-instance column='[Calculation_flere]' derivation='User' name='[usr:Calculation_flere:qk]' pivot='key' type='quantitative' /></datasource-dependencies>
+          
+          <aggregation value='true' />
+        </view>
+        <style>
+          <style-rule element='worksheet'>
+            <format attr='font-family' value='Readex Pro' />
+            <format attr='color' value='#323a38' />
+            <format attr='display-field-labels' scope='rows' value='false' />
+            <format attr='display-field-labels' scope='cols' value='false' />
+            <format attr='show-null-value-warning' value='false' />
+          </style-rule>
+          <style-rule element='gridline'>
+            <format attr='stroke-color' scope='rows' value='#efe4da' />
+            <format attr='stroke-color' scope='cols' value='#efe4da' />
+          </style-rule>
+          <style-rule element='zeroline'>
+            <format attr='stroke-color' scope='rows' value='#d1b49e' />
+            <format attr='stroke-color' scope='cols' value='#d1b49e' />
+          </style-rule>
+          <style-rule element='table-div'>
+            <format attr='line-visibility' scope='rows' value='off' />
+            <format attr='line-visibility' scope='cols' value='off' />
+          </style-rule><style-rule element='cell'><format attr='text-align' value='left' /><format attr='vertical-align' value='center' /><format attr='width' value='180' /><format attr='height' value='70' /></style-rule><style-rule element='table'><format attr='background-color' value='#323a38' /></style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view><breakdown value='auto' /></view>
+            <mark class='Text' />
+            <encodings><text column='[federated.danhostelhistorisk].[usr:Calculation_flere:qk]' /></encodings>
+            <customized-label><formatted-text><run fontcolor='#d1b49e' fontname='Readex Pro' fontsize='9'>SENDT TIL FLERE STEDER</run><run fontsize='11'>Æ&#10;</run><run fontcolor='#ffffff' fontname='Asul' fontsize='22'><![CDATA[<[federated.danhostelhistorisk].[usr:Calculation_flere:qk]>]]></run><run fontsize='10'>Æ&#10;</run><run fontcolor='#b3c7e1' fontname='Readex Pro' fontsize='10'>Andel af forespørgslerne</run></formatted-text></customized-label>
+            <style><style-rule element='mark'><format attr='mark-color' value='#497d92' /><format attr='mark-labels-show' value='true' /></style-rule></style>
+          </pane>
+        </panes>
+        <rows></rows>
+        <cols></cols>
+      </table>
+    </worksheet>
+<worksheet name="KPI Vandrerhjem">
+      <layout-options />
+      <table>
+        <view>
+          <datasources><datasource caption="Historiske forespørgsler pr. vandrerhjem (Danhostel, renset)" name='federated.danhostelhiststeder' /></datasources>
+          <datasource-dependencies datasource='federated.danhostelhiststeder'><column caption="Vandrerhjem" datatype='string' name='[sted]' role='dimension' type='nominal' /><column-instance column='[sted]' derivation='CountD' name='[ctd:sted:qk]' pivot='key' type='quantitative' /></datasource-dependencies>
+          
+          <aggregation value='true' />
+        </view>
+        <style>
+          <style-rule element='worksheet'>
+            <format attr='font-family' value='Readex Pro' />
+            <format attr='color' value='#323a38' />
+            <format attr='display-field-labels' scope='rows' value='false' />
+            <format attr='display-field-labels' scope='cols' value='false' />
+            <format attr='show-null-value-warning' value='false' />
+          </style-rule>
+          <style-rule element='gridline'>
+            <format attr='stroke-color' scope='rows' value='#efe4da' />
+            <format attr='stroke-color' scope='cols' value='#efe4da' />
+          </style-rule>
+          <style-rule element='zeroline'>
+            <format attr='stroke-color' scope='rows' value='#d1b49e' />
+            <format attr='stroke-color' scope='cols' value='#d1b49e' />
+          </style-rule>
+          <style-rule element='table-div'>
+            <format attr='line-visibility' scope='rows' value='off' />
+            <format attr='line-visibility' scope='cols' value='off' />
+          </style-rule><style-rule element='cell'><format attr='text-align' value='left' /><format attr='vertical-align' value='center' /><format attr='width' value='180' /><format attr='height' value='70' /></style-rule><style-rule element='table'><format attr='background-color' value='#323a38' /></style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view><breakdown value='auto' /></view>
+            <mark class='Text' />
+            <encodings><text column='[federated.danhostelhiststeder].[ctd:sted:qk]' /></encodings>
+            <customized-label><formatted-text><run fontcolor='#d1b49e' fontname='Readex Pro' fontsize='9'>VANDRERHJEM</run><run fontsize='11'>Æ&#10;</run><run fontcolor='#ffffff' fontname='Asul' fontsize='22'><![CDATA[<[federated.danhostelhiststeder].[ctd:sted:qk]>]]></run><run fontsize='10'>Æ&#10;</run><run fontcolor='#b3c7e1' fontname='Readex Pro' fontsize='10'>Har modtaget forespørgsler</run></formatted-text></customized-label>
+            <style><style-rule element='mark'><format attr='mark-color' value='#497d92' /><format attr='mark-labels-show' value='true' /></style-rule></style>
+          </pane>
+        </panes>
+        <rows></rows>
+        <cols></cols>
+      </table>
+    </worksheet>
+<worksheet name="KPI Ukendte">
+      <layout-options />
+      <table>
+        <view>
+          <datasources><datasource caption="Historiske forespørgsler (Danhostel, renset)" name='federated.danhostelhistorisk' /></datasources>
+          <datasource-dependencies datasource='federated.danhostelhistorisk'><column caption="Ukendte markeringer" datatype='integer' name='[ukendte_markeringer]' role='measure' type='quantitative' /><column-instance column='[ukendte_markeringer]' derivation='Sum' name='[sum:ukendte_markeringer:qk]' pivot='key' type='quantitative' /></datasource-dependencies>
+          
+          <aggregation value='true' />
+        </view>
+        <style>
+          <style-rule element='worksheet'>
+            <format attr='font-family' value='Readex Pro' />
+            <format attr='color' value='#323a38' />
+            <format attr='display-field-labels' scope='rows' value='false' />
+            <format attr='display-field-labels' scope='cols' value='false' />
+            <format attr='show-null-value-warning' value='false' />
+          </style-rule>
+          <style-rule element='gridline'>
+            <format attr='stroke-color' scope='rows' value='#efe4da' />
+            <format attr='stroke-color' scope='cols' value='#efe4da' />
+          </style-rule>
+          <style-rule element='zeroline'>
+            <format attr='stroke-color' scope='rows' value='#d1b49e' />
+            <format attr='stroke-color' scope='cols' value='#d1b49e' />
+          </style-rule>
+          <style-rule element='table-div'>
+            <format attr='line-visibility' scope='rows' value='off' />
+            <format attr='line-visibility' scope='cols' value='off' />
+          </style-rule><style-rule element='cell'><format attr='text-align' value='left' /><format attr='vertical-align' value='center' /><format attr='width' value='180' /><format attr='height' value='70' /></style-rule><style-rule element='table'><format attr='background-color' value='#323a38' /></style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view><breakdown value='auto' /></view>
+            <mark class='Text' />
+            <encodings><text column='[federated.danhostelhistorisk].[sum:ukendte_markeringer:qk]' /></encodings>
+            <customized-label><formatted-text><run fontcolor='#d1b49e' fontname='Readex Pro' fontsize='9'>UKENDTE MARKERINGER</run><run fontsize='11'>Æ&#10;</run><run fontcolor='#ffffff' fontname='Asul' fontsize='22'><![CDATA[<[federated.danhostelhistorisk].[sum:ukendte_markeringer:qk]>]]></run><run fontsize='10'>Æ&#10;</run><run fontcolor='#b3c7e1' fontname='Readex Pro' fontsize='10'>Andet end 1 – ikke tolket</run></formatted-text></customized-label>
+            <style><style-rule element='mark'><format attr='mark-color' value='#497d92' /><format attr='mark-labels-show' value='true' /></style-rule></style>
+          </pane>
+        </panes>
+        <rows></rows>
+        <cols></cols>
+      </table>
+    </worksheet>
+<worksheet name="Efterspørgsel pr. år">
+      <layout-options><title><formatted-text><run fontcolor='#323a38' fontname='Asul' fontsize='15'>Forespørgsler pr. år og type</run></formatted-text></title></layout-options>
+      <table>
+        <view>
+          <datasources><datasource caption="Historiske forespørgsler (Danhostel, renset)" name='federated.danhostelhistorisk' /></datasources>
+          <datasource-dependencies datasource='federated.danhostelhistorisk'><column caption="Forespørgselstype" datatype='string' name='[arktype]' role='dimension' type='nominal' /><column caption="År" datatype='integer' name='[aar]' role='dimension' type='ordinal' /><column caption="Forespørgsler" datatype='integer' name='[forespoergsler]' role='measure' type='quantitative' /><column-instance column='[arktype]' derivation='None' name='[none:arktype:nk]' pivot='key' type='nominal' /><column-instance column='[aar]' derivation='None' name='[none:aar:ok]' pivot='key' type='ordinal' /><column-instance column='[forespoergsler]' derivation='Sum' name='[sum:forespoergsler:qk]' pivot='key' type='quantitative' /></datasource-dependencies>
+          <sort class='computed' column='[federated.danhostelhistorisk].[none:arktype:nk]' direction='DESC' using='[federated.danhostelhistorisk].[sum:forespoergsler:qk]' />
+          <aggregation value='true' />
+        </view>
+        <style>
+          <style-rule element='worksheet'>
+            <format attr='font-family' value='Readex Pro' />
+            <format attr='color' value='#323a38' />
+            <format attr='display-field-labels' scope='rows' value='false' />
+            <format attr='display-field-labels' scope='cols' value='false' />
+            <format attr='show-null-value-warning' value='false' />
+          </style-rule>
+          <style-rule element='gridline'>
+            <format attr='stroke-color' scope='rows' value='#efe4da' />
+            <format attr='stroke-color' scope='cols' value='#efe4da' />
+          </style-rule>
+          <style-rule element='zeroline'>
+            <format attr='stroke-color' scope='rows' value='#d1b49e' />
+            <format attr='stroke-color' scope='cols' value='#d1b49e' />
+          </style-rule>
+          <style-rule element='table-div'>
+            <format attr='line-visibility' scope='rows' value='off' />
+            <format attr='line-visibility' scope='cols' value='off' />
+          </style-rule><style-rule element='axis'><format attr='title' class='0' field='[federated.danhostelhistorisk].[sum:forespoergsler:qk]' scope='rows' value='' /></style-rule><style-rule element='header'><format attr='width' field='[federated.danhostelhistorisk].[none:arktype:nk]' value='150' /></style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view><breakdown value='auto' /></view>
+            <mark class='Bar' />
+            <encodings><tooltip column='[federated.danhostelhistorisk].[sum:forespoergsler:qk]' /></encodings>
+            
+            <style><style-rule element='mark'><format attr='mark-color' value='#497d92' /></style-rule><style-rule element='mark'><format attr='size' value='0.7' /></style-rule></style>
+          </pane>
+        </panes>
+        <rows>([federated.danhostelhistorisk].[none:arktype:nk] / [federated.danhostelhistorisk].[sum:forespoergsler:qk])</rows>
+        <cols>[federated.danhostelhistorisk].[none:aar:ok]</cols>
+      </table>
+    </worksheet>
+<worksheet name="Top 10 vandrerhjem">
+      <layout-options><title><formatted-text><run fontcolor='#323a38' fontname='Asul' fontsize='15'>De 10 mest efterspurgte vandrerhjem</run></formatted-text></title></layout-options>
+      <table>
+        <view>
+          <datasources><datasource caption="Historiske forespørgsler pr. vandrerhjem (Danhostel, renset)" name='federated.danhostelhiststeder' /></datasources>
+          <datasource-dependencies datasource='federated.danhostelhiststeder'><column caption="Vandrerhjem" datatype='string' name='[sted]' role='dimension' type='nominal' /><column caption="Forespørgsler sendt til stedet" datatype='integer' name='[forespoergsler]' role='measure' type='quantitative' /><column caption="Rang samlet" datatype='integer' name='[rang_samlet]' role='measure' type='quantitative' /><column caption="Top 10 samlet" datatype='boolean' name='[Calculation_top15]' role='dimension' type='nominal'><calculation class='tableau' formula="[rang_samlet] &lt;= 10" /></column><column-instance column='[sted]' derivation='None' name='[none:sted:nk]' pivot='key' type='nominal' /><column-instance column='[forespoergsler]' derivation='Sum' name='[sum:forespoergsler:qk]' pivot='key' type='quantitative' /><column-instance column='[Calculation_top15]' derivation='None' name='[none:Calculation_top15:nk]' pivot='key' type='nominal' /></datasource-dependencies>
+          <filter class='categorical' column='[federated.danhostelhiststeder].[none:Calculation_top15:nk]'><groupfilter function='member' level='[none:Calculation_top15:nk]' member='true' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' /></filter><sort class='computed' column='[federated.danhostelhiststeder].[none:sted:nk]' direction='DESC' using='[federated.danhostelhiststeder].[sum:forespoergsler:qk]' /><slices><column>[federated.danhostelhiststeder].[none:Calculation_top15:nk]</column></slices>
+          <aggregation value='true' />
+        </view>
+        <style>
+          <style-rule element='worksheet'>
+            <format attr='font-family' value='Readex Pro' />
+            <format attr='color' value='#323a38' />
+            <format attr='display-field-labels' scope='rows' value='false' />
+            <format attr='display-field-labels' scope='cols' value='false' />
+            <format attr='show-null-value-warning' value='false' />
+          </style-rule>
+          <style-rule element='gridline'>
+            <format attr='stroke-color' scope='rows' value='#efe4da' />
+            <format attr='stroke-color' scope='cols' value='#efe4da' />
+          </style-rule>
+          <style-rule element='zeroline'>
+            <format attr='stroke-color' scope='rows' value='#d1b49e' />
+            <format attr='stroke-color' scope='cols' value='#d1b49e' />
+          </style-rule>
+          <style-rule element='table-div'>
+            <format attr='line-visibility' scope='rows' value='off' />
+            <format attr='line-visibility' scope='cols' value='off' />
+          </style-rule><style-rule element='axis'><format attr='title' class='0' field='[federated.danhostelhiststeder].[sum:forespoergsler:qk]' scope='cols' value='' /></style-rule><style-rule element='header'><format attr='width' field='[federated.danhostelhiststeder].[none:sted:nk]' value='150' /></style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view><breakdown value='auto' /></view>
+            <mark class='Bar' />
+            <encodings><text column='[federated.danhostelhiststeder].[sum:forespoergsler:qk]' /></encodings>
+            
+            <style><style-rule element='mark'><format attr='mark-color' value='#497d92' /></style-rule><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='size' value='0.6' /></style-rule></style>
+          </pane>
+        </panes>
+        <rows>[federated.danhostelhiststeder].[none:sted:nk]</rows>
+        <cols>[federated.danhostelhiststeder].[sum:forespoergsler:qk]</cols>
+      </table>
+    </worksheet>
+<worksheet name="Antal steder pr. forespørgsel">
+      <layout-options><title><formatted-text><run fontcolor='#323a38' fontname='Asul' fontsize='15'>Hvor mange vandrerhjem får hver forespørgsel?</run></formatted-text></title></layout-options>
+      <table>
+        <view>
+          <datasources><datasource caption="Historiske forespørgsler (Danhostel, renset)" name='federated.danhostelhistorisk' /></datasources>
+          <datasource-dependencies datasource='federated.danhostelhistorisk'><column caption="Antal steder" datatype='string' name='[antal_steder]' role='dimension' type='nominal' /><column caption="Forespørgsler" datatype='integer' name='[forespoergsler]' role='measure' type='quantitative' /><column caption="Antal steder (sortering)" datatype='integer' name='[antal_steder_orden]' role='measure' type='quantitative' /><column-instance column='[antal_steder]' derivation='None' name='[none:antal_steder:nk]' pivot='key' type='nominal' /><column-instance column='[forespoergsler]' derivation='Sum' name='[sum:forespoergsler:qk]' pivot='key' type='quantitative' /><column-instance column='[antal_steder_orden]' derivation='Min' name='[min:antal_steder_orden:qk]' pivot='key' type='quantitative' /></datasource-dependencies>
+          <sort class='computed' column='[federated.danhostelhistorisk].[none:antal_steder:nk]' direction='ASC' using='[federated.danhostelhistorisk].[min:antal_steder_orden:qk]' />
+          <aggregation value='true' />
+        </view>
+        <style>
+          <style-rule element='worksheet'>
+            <format attr='font-family' value='Readex Pro' />
+            <format attr='color' value='#323a38' />
+            <format attr='display-field-labels' scope='rows' value='false' />
+            <format attr='display-field-labels' scope='cols' value='false' />
+            <format attr='show-null-value-warning' value='false' />
+          </style-rule>
+          <style-rule element='gridline'>
+            <format attr='stroke-color' scope='rows' value='#efe4da' />
+            <format attr='stroke-color' scope='cols' value='#efe4da' />
+          </style-rule>
+          <style-rule element='zeroline'>
+            <format attr='stroke-color' scope='rows' value='#d1b49e' />
+            <format attr='stroke-color' scope='cols' value='#d1b49e' />
+          </style-rule>
+          <style-rule element='table-div'>
+            <format attr='line-visibility' scope='rows' value='off' />
+            <format attr='line-visibility' scope='cols' value='off' />
+          </style-rule><style-rule element='axis'><format attr='title' class='0' field='[federated.danhostelhistorisk].[sum:forespoergsler:qk]' scope='rows' value='' /></style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view><breakdown value='auto' /></view>
+            <mark class='Bar' />
+            <encodings><text column='[federated.danhostelhistorisk].[sum:forespoergsler:qk]' /></encodings>
+            
+            <style><style-rule element='mark'><format attr='mark-color' value='#497d92' /></style-rule><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='size' value='0.7' /></style-rule></style>
+          </pane>
+        </panes>
+        <rows>[federated.danhostelhistorisk].[sum:forespoergsler:qk]</rows>
+        <cols>[federated.danhostelhistorisk].[none:antal_steder:nk]</cols>
+      </table>
+    </worksheet>
+<worksheet name="Kontroltabel">
+      <layout-options><title><formatted-text><run fontcolor='#323a38' fontname='Asul' fontsize='15'>Forespørgsler pr. år og type (tabel)</run></formatted-text></title></layout-options>
+      <table>
+        <view>
+          <datasources><datasource caption="Historiske forespørgsler (Danhostel, renset)" name='federated.danhostelhistorisk' /></datasources>
+          <datasource-dependencies datasource='federated.danhostelhistorisk'><column caption="Forespørgselstype" datatype='string' name='[arktype]' role='dimension' type='nominal' /><column caption="År" datatype='integer' name='[aar]' role='dimension' type='ordinal' /><column caption="Forespørgsler" datatype='integer' name='[forespoergsler]' role='measure' type='quantitative' /><column-instance column='[arktype]' derivation='None' name='[none:arktype:nk]' pivot='key' type='nominal' /><column-instance column='[aar]' derivation='None' name='[none:aar:ok]' pivot='key' type='ordinal' /><column-instance column='[forespoergsler]' derivation='Sum' name='[sum:forespoergsler:qk]' pivot='key' type='quantitative' /></datasource-dependencies>
+          
+          <aggregation value='true' />
+        </view>
+        <style>
+          <style-rule element='worksheet'>
+            <format attr='font-family' value='Readex Pro' />
+            <format attr='color' value='#323a38' />
+            <format attr='display-field-labels' scope='rows' value='false' />
+            <format attr='display-field-labels' scope='cols' value='false' />
+            <format attr='show-null-value-warning' value='false' />
+          </style-rule>
+          <style-rule element='gridline'>
+            <format attr='stroke-color' scope='rows' value='#efe4da' />
+            <format attr='stroke-color' scope='cols' value='#efe4da' />
+          </style-rule>
+          <style-rule element='zeroline'>
+            <format attr='stroke-color' scope='rows' value='#d1b49e' />
+            <format attr='stroke-color' scope='cols' value='#d1b49e' />
+          </style-rule>
+          <style-rule element='table-div'>
+            <format attr='line-visibility' scope='rows' value='off' />
+            <format attr='line-visibility' scope='cols' value='off' />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view><breakdown value='auto' /></view>
+            <mark class='Text' />
+            <encodings><text column='[federated.danhostelhistorisk].[sum:forespoergsler:qk]' /></encodings>
+            
+            <style><style-rule element='mark'><format attr='mark-color' value='#497d92' /><format attr='mark-labels-show' value='true' /></style-rule></style>
+          </pane>
+        </panes>
+        <rows>[federated.danhostelhistorisk].[none:arktype:nk]</rows>
+        <cols>[federated.danhostelhistorisk].[none:aar:ok]</cols>
+      </table>
+    </worksheet>
+<worksheet name="Datakilde">
+      <layout-options />
+      <table>
+        <view>
+          <datasources><datasource caption="Historiske forespørgsler (Danhostel, renset)" name='federated.danhostelhistorisk' /></datasources>
+          <datasource-dependencies datasource='federated.danhostelhistorisk'><column caption="Kilde (kode)" datatype='string' name='[kilde]' role='dimension' type='nominal' /><column caption="Kilde" datatype='string' name='[Calculation_kilde]' role='dimension' type='nominal'><calculation class='tableau' formula="IF [kilde] = &quot;historisk_danhostel&quot; THEN &quot;Danhostels egne forespørgselsdata, renset for navne&quot; ELSE &quot;Ukendt kilde&quot; END" /></column><column caption="År" datatype='integer' name='[aar]' role='dimension' type='ordinal' /><column caption="Periode" datatype='string' name='[Calculation_periode]' role='measure' type='nominal'><calculation class='tableau' formula="STR(MIN([aar])) + &quot;–&quot; + STR(MAX([aar]))" /></column><column-instance column='[Calculation_kilde]' derivation='None' name='[none:Calculation_kilde:nk]' pivot='key' type='nominal' /><column-instance column='[Calculation_periode]' derivation='User' name='[usr:Calculation_periode:nk]' pivot='key' type='nominal' /></datasource-dependencies>
+          
+          <aggregation value='true' />
+        </view>
+        <style>
+          <style-rule element='worksheet'>
+            <format attr='font-family' value='Readex Pro' />
+            <format attr='color' value='#323a38' />
+            <format attr='display-field-labels' scope='rows' value='false' />
+            <format attr='display-field-labels' scope='cols' value='false' />
+            <format attr='show-null-value-warning' value='false' />
+          </style-rule>
+          <style-rule element='gridline'>
+            <format attr='stroke-color' scope='rows' value='#efe4da' />
+            <format attr='stroke-color' scope='cols' value='#efe4da' />
+          </style-rule>
+          <style-rule element='zeroline'>
+            <format attr='stroke-color' scope='rows' value='#d1b49e' />
+            <format attr='stroke-color' scope='cols' value='#d1b49e' />
+          </style-rule>
+          <style-rule element='table-div'>
+            <format attr='line-visibility' scope='rows' value='off' />
+            <format attr='line-visibility' scope='cols' value='off' />
+          </style-rule><style-rule element='cell'><format attr='text-align' value='left' /></style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view><breakdown value='auto' /></view>
+            <mark class='Text' />
+            <encodings><text column='[federated.danhostelhistorisk].[none:Calculation_kilde:nk]' /><text column='[federated.danhostelhistorisk].[usr:Calculation_periode:nk]' /></encodings>
+            <customized-label><formatted-text><run fontcolor='#5b625f' fontname='Readex Pro' fontsize='10'><![CDATA[<[federated.danhostelhistorisk].[none:Calculation_kilde:nk]>  ·  <[federated.danhostelhistorisk].[usr:Calculation_periode:nk]>]]></run></formatted-text></customized-label>
+            <style><style-rule element='mark'><format attr='mark-color' value='#497d92' /><format attr='mark-labels-show' value='true' /></style-rule></style>
+          </pane>
+        </panes>
+        <rows></rows>
+        <cols></cols>
+      </table>
+    </worksheet>
+  </worksheets>
+  <dashboards><dashboard name='Historiske forespørgsler'>
+      <layout-options><title><formatted-text><run>Historiske forespørgsler</run></formatted-text></title></layout-options>
+      <style><style-rule element='table'><format attr='background-color' value='#f7f1ec' /></style-rule></style>
+      <size sizing-mode='automatic' />
+      <zones><zone h='100000' id='2' type-v2='layout-basic' w='100000' x='0' y='0'><zone h='6000' id='3' type-v2='text' w='100000' x='0' y='0'><formatted-text><run fontcolor='#323a38' fontname='Asul' fontsize='24'>Danhostels gruppeforespørgsler 2015–2026</run></formatted-text><zone-style><format attr='border-style' value='none' /><format attr='margin' value='6' /><format attr='padding' value='4' /></zone-style></zone><zone h='4500' id='4' name="Datakilde" show-title='false' w='100000' x='0' y='6000'><zone-style><format attr='border-style' value='none' /><format attr='background-color' value='#f7f1ec' /><format attr='margin' value='0' /><format attr='padding' value='10' /></zone-style></zone><zone h='13500' id='5' name="KPI Forespørgsler" show-title='false' w='25000' x='0' y='10500'><zone-style><format attr='border-style' value='none' /><format attr='background-color' value='#323a38' /><format attr='margin' value='6' /><format attr='padding' value='8' /></zone-style></zone><zone h='13500' id='6' name="KPI Flere steder" show-title='false' w='25000' x='25000' y='10500'><zone-style><format attr='border-style' value='none' /><format attr='background-color' value='#323a38' /><format attr='margin' value='6' /><format attr='padding' value='8' /></zone-style></zone><zone h='13500' id='7' name="KPI Vandrerhjem" show-title='false' w='25000' x='50000' y='10500'><zone-style><format attr='border-style' value='none' /><format attr='background-color' value='#323a38' /><format attr='margin' value='6' /><format attr='padding' value='8' /></zone-style></zone><zone h='13500' id='8' name="KPI Ukendte" show-title='false' w='25000' x='75000' y='10500'><zone-style><format attr='border-style' value='none' /><format attr='background-color' value='#323a38' /><format attr='margin' value='6' /><format attr='padding' value='8' /></zone-style></zone><zone h='70000' id='9' name="Efterspørgsel pr. år" w='52000' x='0' y='24000'><zone-style><format attr='border-style' value='none' /><format attr='background-color' value='#ffffff' /><format attr='margin' value='6' /><format attr='padding' value='10' /></zone-style></zone><zone h='40000' id='10' name="Top 10 vandrerhjem" w='48000' x='52000' y='24000'><zone-style><format attr='border-style' value='none' /><format attr='background-color' value='#ffffff' /><format attr='margin' value='6' /><format attr='padding' value='10' /></zone-style></zone><zone h='30000' id='11' name="Antal steder pr. forespørgsel" w='48000' x='52000' y='64000'><zone-style><format attr='border-style' value='none' /><format attr='background-color' value='#ffffff' /><format attr='margin' value='6' /><format attr='padding' value='10' /></zone-style></zone><zone h='6000' id='12' type-v2='text' w='100000' x='0' y='94000'><formatted-text><run fontcolor='#5b625f' fontname='Readex Pro' fontsize='9'>Rigtige data fra Danhostel uden navne. Kun årstal og intet bookingudfald, så konvertering kan ikke vises.</run></formatted-text><zone-style><format attr='border-style' value='none' /><format attr='margin' value='6' /><format attr='padding' value='4' /></zone-style></zone></zone></zones>
+    </dashboard></dashboards>
+  <windows source-height='30'><window class='worksheet' name="KPI Forespørgsler"><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip></edge></cards></window><window class='worksheet' name="KPI Flere steder"><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip></edge></cards></window><window class='worksheet' name="KPI Vandrerhjem"><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip></edge></cards></window><window class='worksheet' name="KPI Ukendte"><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip></edge></cards></window><window class='worksheet' name="Efterspørgsel pr. år"><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip></edge></cards></window><window class='worksheet' name="Top 10 vandrerhjem"><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip></edge></cards></window><window class='worksheet' name="Antal steder pr. forespørgsel"><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip></edge></cards></window><window class='worksheet' name="Kontroltabel"><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip></edge></cards></window><window class='worksheet' name="Datakilde"><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip></edge></cards></window><window class='dashboard' maximized='true' name='Historiske forespørgsler'><viewpoints><viewpoint name="KPI Forespørgsler"><zoom type='entire-view' /></viewpoint><viewpoint name="KPI Flere steder"><zoom type='entire-view' /></viewpoint><viewpoint name="KPI Vandrerhjem"><zoom type='entire-view' /></viewpoint><viewpoint name="KPI Ukendte"><zoom type='entire-view' /></viewpoint><viewpoint name="Efterspørgsel pr. år"><zoom type='entire-view' /></viewpoint><viewpoint name="Top 10 vandrerhjem"><zoom type='entire-view' /></viewpoint><viewpoint name="Antal steder pr. forespørgsel"><zoom type='entire-view' /></viewpoint><viewpoint name="Kontroltabel"><zoom type='entire-view' /></viewpoint><viewpoint name="Datakilde"><zoom type='entire-view' /></viewpoint></viewpoints><active id='-1' /></window></windows>
+</workbook>

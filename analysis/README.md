@@ -52,3 +52,30 @@ andre typer og for april. Resultatet registreres i [docs/validation/analytics.md
 - Systemets tal er **fiktive demodata**. De viser, at beregningen virker, ikke Danhostels virkelige konvertering.
 - Det historiske datasæt indeholder **ingen bookingudfald og ingen datoer pr. forespørgsel**. Historisk konvertering
   og måneds-trends kan derfor ikke beregnes og må ikke konstrueres. Se [historical-data.md](historical-data.md).
+
+## 6. Alternativ projektmappe med Danhostels egne data
+
+`tableau/historisk/Danhostel-historisk.twb` er en **separat** projektmappe bygget på det historiske Excel-datasæt
+(2015–2026) i stedet for systemets fiktive tal. Gruppen kan vælge, hvilken af de to der bruges. De blandes aldrig.
+
+| Fil | Indhold |
+|---|---|
+| `scripts/rens_historisk.py` | Rensescript: læser Excel, fjerner navnekolonnen, sum- og totalrækker og skriver kun optællinger |
+| `tableau/historisk/historisk-forespoergsler.csv` | Forespørgsler pr. år, type og antal steder, forespørgslen er sendt til |
+| `tableau/historisk/historisk-steder.csv` | Forespørgsler pr. år, type og vandrerhjem |
+| `tableau/historisk/*.hyper` | Tableau-udtræk af de to CSV'er |
+
+Dashboardet viser forespørgsler i alt, andel sendt til flere steder, antal vandrerhjem, forespørgsler pr. år for hver
+af de seks typer (små multipler i Havblå), de 10 mest efterspurgte vandrerhjem og hvor mange steder hver forespørgsel
+sendes til. Typerne vises med navn og én farve, fordi seks brandfarver ikke kan skelnes sikkert ved farveblindhed, og
+fordi mappingen til formularens fire typer ikke er besluttet (T068).
+
+**Personoplysninger:** Skole- og gruppenavne læses kun for at afgøre, om en række er en forespørgsel, og skrives aldrig
+ud. Filerne indeholder kun år, type, vandrerhjem og antal. Scriptet afviser output med andre tekstfelter.
+
+**Begrænsninger:** kun årstal (ikke afklaret om kalender- eller skoleår) og intet bookingudfald – konvertering og
+måneds-trends kan ikke vises. Kun værdien `1` tolkes som »sendt til stedet«; andre værdier vises som ukendte markeringer.
+Rækker med navn, men uden `1`, tæller som forespørgsel med »0« steder.
+
+Genskab filerne: `python analysis/scripts/rens_historisk.py` (kræver `openpyxl`) og åbn derefter `.twb`-filen i
+Tableau Public, gem kun lokalt (ikke Cmd+S, som udgiver).

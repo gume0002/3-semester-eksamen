@@ -36,6 +36,9 @@ sumrækker og er derfor kun en størrelsesorden, ikke et renset antal forespørg
 4. Tolk kun `1` som »sendt til stedet«. Andre værdier registreres som »ukendt markering« og udelades eller vises særskilt.
 5. Mærk alle rækker med kilden »Historisk, Danhostel«.
 
+**Udført 2026-12-11:** `analysis/scripts/rens_historisk.py` følger trinene ovenfor og skriver aggregerede CSV'er til
+`analysis/tableau/historisk/` (16.116 forespørgsler; 70 sumrækker og 3 totalrækker udeladt). Se README afsnit 6.
+
 ## Hvad datasættet kan og ikke kan bruges til
 
 | Kan | Kan ikke |
